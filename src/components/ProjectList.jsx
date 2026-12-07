@@ -1,42 +1,234 @@
-import { Loader2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { AlertCircle, RotateCcw, Search } from 'lucide-react';
+import { FEATURED_REPOS, HIDDEN_REPOS } from '../config';
+import {
+  filterAndSortProjects,
+  getAvailableLanguages,
+} from '../utils/projects';
 import { ProjectCard } from './ProjectCard';
 
-/**
- * ProjectList — Contenedor de la sección de repositorios.
- *
- * Este componente orquesta dos estados visuales:
- * 1. Loading: muestra un spinner mientras llegan los datos
- * 2. Loaded: renderiza la lista de ProjectCards
- *
- * ¿Por qué separar ProjectList de ProjectCard?
- * Separamos la LISTA (lógica de colección) del ÍTEM (lógica de presentación).
- * La lista decide CUÁNTOS mostrar y CUÁNDO. El ítem decide CÓMO se ve uno.
- * Cada responsabilidad en su lugar.
- *
- * @param {{ projects: Array, loading: boolean, accentColor: string }} props
- */
-export function ProjectList({ projects, loading, accentColor }) {
-  return (
-    <div className="glass-panel p-4 md:p-6 rounded-lg neon-glow animate-float" style={{ animationDelay: '1.5s' }}>
-      <h2
-        className="text-xl mb-4 flex items-center gap-2 border-l-4 pl-3 uppercase tracking-tighter"
-        style={{ borderColor: accentColor }}
-      >
-        REPOSITORIOS_ACTIVOS
-      </h2>
+const SKELETON_ITEMS = [1, 2, 3, 4];
 
-      <div className="grid grid-cols-1 gap-4">
-        {loading ? (
-          <div className="flex items-center justify-center py-8 opacity-40">
-            <Loader2 className="w-6 h-6 animate-spin mr-2" />
-            <span>Sincronizando con GitHub...</span>
+/**
+ * ProjectList — Repositorios filtrables por lenguaje, destacados y búsqueda.
+ */
+export function ProjectList({
+  projects,
+  loading,
+  error,
+  onRetry,
+  t,
+  accentColor,
+}) {
+  const [selectedLang, setSelectedLang] = useState('all');
+  const [featuredOnly, setFeaturedOnly] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const availableLanguages = useMemo(
+    () => getAvailableLanguages(projects, HIDDEN_REPOS),
+    [projects]
+  );
+
+  const allVisibleProjects = useMemo(
+    () =>
+      filterAndSortProjects(projects, {
+        featuredNames: FEATURED_REPOS,
+        excludeNames: HIDDEN_REPOS,
+      }),
+    [projects]
+  );
+
+  const filteredProjects = useMemo(
+    () =>
+      filterAndSortProjects(projects, {
+        language: selectedLang,
+        featuredOnly,
+        query: searchQuery,
+        featuredNames: FEATURED_REPOS,
+        excludeNames: HIDDEN_REPOS,
+      }),
+    [projects, selectedLang, featuredOnly, searchQuery]
+  );
+
+  const featuredSet = useMemo(
+    () => new Set(FEATURED_REPOS.map((name) => name.toLowerCase())),
+    []
+  );
+
+  const clearFilters = () => {
+    setSelectedLang('all');
+    setFeaturedOnly(false);
+    setSearchQuery('');
+  };
+
+  return (
+    <section id="projects" className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p
+            className="font-mono text-xs tracking-widest uppercase"
+            style={{ color: accentColor }}
+          >
+            {t.projects.eyebrow}
+          </p>
+          <div className="flex items-center gap-3 mt-1">
+            <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100">
+              {t.projects.title}
+            </h2>
+            {!loading && !error && (
+              <span className="font-mono text-xs px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-zinc-400">
+                {filteredProjects.length} / {allVisibleProjects.length}
+              </span>
+            )}
           </div>
-        ) : (
-          projects.map((project, i) => (
-            <ProjectCard key={i} project={project} accentColor={accentColor} />
-          ))
+          <p className="text-sm text-zinc-400 mt-1">{t.projects.subtitle}</p>
+        </div>
+
+        {!loading && !error && allVisibleProjects.length > 0 && (
+          <div className="relative w-full sm:w-64">
+            <Search
+              className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              id="project-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t.projects.searchPlaceholder}
+              aria-label={t.projects.searchLabel}
+              className="w-full pl-9 pr-3 py-2 rounded-lg text-xs font-mono bg-[var(--surface)] border border-white/[0.08] text-zinc-100 placeholder:text-zinc-500 focus:border-white/20 outline-none transition-colors"
+            />
+          </div>
         )}
       </div>
-    </div>
+
+      {!loading && !error && allVisibleProjects.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            id="featured-filter-btn"
+            type="button"
+            onClick={() => setFeaturedOnly((prev) => !prev)}
+            aria-pressed={featuredOnly}
+            className={`font-mono text-xs px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
+              featuredOnly
+                ? 'bg-zinc-100 text-zinc-950 border-zinc-100 font-medium'
+                : 'bg-white/[0.02] text-zinc-400 border-white/[0.08] hover:text-zinc-100 hover:bg-white/[0.05]'
+            }`}
+          >
+            {t.projects.featuredToggle}
+          </button>
+
+          <span className="h-4 w-px bg-white/10 mx-1" aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={() => setSelectedLang('all')}
+            aria-pressed={selectedLang === 'all'}
+            className={`font-mono text-xs px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
+              selectedLang === 'all'
+                ? 'bg-white/[0.1] text-zinc-100 border-white/20 font-medium'
+                : 'bg-white/[0.02] text-zinc-400 border-white/[0.08] hover:text-zinc-100 hover:bg-white/[0.05]'
+            }`}
+          >
+            {t.projects.allLanguages}
+          </button>
+
+          {availableLanguages.map((lang) => {
+            const isSelected = selectedLang === lang;
+            return (
+              <button
+                key={lang}
+                type="button"
+                onClick={() => setSelectedLang(lang)}
+                aria-pressed={isSelected}
+                className={`font-mono text-xs px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
+                  isSelected
+                    ? 'bg-white/[0.1] text-zinc-100 border-white/20 font-medium'
+                    : 'bg-white/[0.02] text-zinc-400 border-white/[0.08] hover:text-zinc-100 hover:bg-white/[0.05]'
+                }`}
+              >
+                {lang}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {loading ? (
+        <div
+          className="grid grid-cols-1 md:grid-cols-2 gap-4"
+          aria-label={t.projects.loading}
+        >
+          {SKELETON_ITEMS.map((item) => (
+            <div
+              key={item}
+              className="surface-card rounded-xl p-5 h-44 animate-pulse flex flex-col justify-between"
+            >
+              <div className="space-y-3">
+                <div className="h-4 w-36 rounded bg-white/[0.06]" />
+                <div className="h-3 w-full rounded bg-white/[0.04]" />
+                <div className="h-3 w-2/3 rounded bg-white/[0.04]" />
+              </div>
+              <div className="h-3 w-24 rounded bg-white/[0.05]" />
+            </div>
+          ))}
+        </div>
+      ) : error ? (
+        <div className="surface-card rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3 text-sm text-zinc-300">
+            <AlertCircle
+              className="w-4 h-4 mt-0.5 shrink-0 text-amber-400"
+              aria-hidden="true"
+            />
+            <div>
+              <p className="font-medium text-zinc-100">
+                {t.projects.errorTitle}
+              </p>
+              <p className="text-xs font-mono text-zinc-400 mt-1">{error}</p>
+            </div>
+          </div>
+          {onRetry && (
+            <button
+              id="retry-repos-btn"
+              type="button"
+              onClick={onRetry}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-mono rounded-lg border border-white/10 text-zinc-200 hover:bg-white/[0.06] transition-colors cursor-pointer self-start sm:self-auto"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              {t.projects.retry}
+            </button>
+          )}
+        </div>
+      ) : allVisibleProjects.length === 0 ? (
+        <div className="surface-card rounded-xl p-8 text-center text-sm text-zinc-400">
+          {t.projects.emptyAll}
+        </div>
+      ) : filteredProjects.length === 0 ? (
+        <div className="surface-card rounded-xl p-8 text-center space-y-3">
+          <p className="text-sm text-zinc-400">{t.projects.emptyFiltered}</p>
+          <button
+            id="clear-filters-btn"
+            type="button"
+            onClick={clearFilters}
+            className="font-mono text-xs px-3.5 py-1.5 rounded-lg border border-white/10 text-zinc-200 hover:bg-white/[0.06] transition-colors cursor-pointer"
+          >
+            {t.projects.clearFilters}
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filteredProjects.map((project) => (
+            <ProjectCard
+              key={project.id ?? project.name}
+              project={project}
+              isFeatured={featuredSet.has(project.name.toLowerCase())}
+              t={t}
+              accentColor={accentColor}
+            />
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

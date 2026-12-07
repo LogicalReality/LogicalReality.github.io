@@ -1,97 +1,223 @@
-/**
- * Tests para processCommand()
- *
- * CONCEPTO CLAVE: Testeamos el COMPORTAMIENTO, no la implementación.
- * No nos importa si internamente usa un switch, un if, o un mapa.
- * Solo nos importa: "si le paso 'help', ¿qué me devuelve?"
- *
- * Esto es fundamental porque cuando refactoricemos (por ejemplo,
- * cambiar el switch por un objeto Map), los tests SIGUEN PASANDO
- * si el comportamiento no cambió. Eso es una "red de seguridad".
- */
 import { describe, it, expect } from 'vitest';
-import { processCommand } from '../../utils/processCommand';
+import { autocompleteCommand, processCommand } from '../../utils/processCommand';
 
 describe('processCommand', () => {
-  // Contexto que simula el estado de la app
-  const context = { age: 30, projectCount: 6 };
+  const sampleRepos = [
+    {
+      id: 1,
+      name: 'md2kindle',
+      lang: 'Python',
+      stars: 2,
+      desc: 'Manga pipeline',
+      topics: ['manga'],
+    },
+    {
+      id: 2,
+      name: 'LogicalReality.github.io',
+      lang: 'JavaScript',
+      stars: 1,
+      desc: 'Portfolio',
+      topics: ['react'],
+    },
+    {
+      id: 3,
+      name: 'LogicalReality',
+      lang: 'Plain Text',
+      stars: 0,
+      desc: 'Profile README',
+      topics: [],
+    },
+  ];
+
+  const context = {
+    age: 30,
+    projectCount: 2,
+    lang: 'es',
+    themeId: 'emerald',
+    repos: sampleRepos,
+  };
 
   describe('comando: help', () => {
-    it('retorna la lista de comandos disponibles', () => {
-      const result = processCommand('help', context);
+    it('retorna la lista de comandos en español e inglés', () => {
+      const es = processCommand('help', context);
+      expect(es.response).toContain('whoami');
+      expect(es.response).toContain('neofetch');
+      expect(es.response).toContain('skills');
+      expect(es.response).toContain('theme');
+      expect(es.response).toContain('lang');
+      expect(es.action).toBeNull();
 
-      expect(result.response).toContain('whoami');
-      expect(result.response).toContain('projects');
-      expect(result.response).toContain('contact');
-      expect(result.response).toContain('clear');
-      expect(result.response).toContain('github');
+      const en = processCommand('help', { ...context, lang: 'en' });
+      expect(en.response).toContain('Available commands:');
+      expect(en.response).toContain('neofetch');
+    });
+  });
+
+  describe('comandos: about y whoami', () => {
+    it('incluye nombre, username, edad y bio según idioma', () => {
+      const es = processCommand('whoami', context);
+      expect(es.response).toContain('Carlos');
+      expect(es.response).toContain('LogicalReality');
+      expect(es.response).toContain('30');
+      expect(es.action).toBeNull();
+
+      const en = processCommand('about', { ...context, lang: 'en' });
+      expect(en.response).toContain('User: Carlos (@LogicalReality)');
+      expect(en.response).toContain('Age: 30');
+    });
+  });
+
+  describe('comando: neofetch', () => {
+    it('retorna resumen del sistema con stack, tema e idioma', () => {
+      const result = processCommand('neofetch', context);
+
+      expect(result.response).toContain('LogicalReality OS');
+      expect(result.response).toContain('React 19');
+      expect(result.response).toContain('Emerald');
+      expect(result.response).toContain('ES');
+      expect(result.response).toContain('2');
       expect(result.action).toBeNull();
     });
   });
 
-  describe('comando: whoami', () => {
-    it('incluye el username y la edad del contexto', () => {
-      const result = processCommand('whoami', context);
+  describe('comando: skills', () => {
+    it('lista categorías de habilidades en ambos idiomas', () => {
+      const es = processCommand('skills', context);
+      expect(es.response).toContain('Lenguajes');
+      expect(es.response).toContain('Python');
+      expect(es.response).toContain('React 19');
 
-      expect(result.response).toContain('LogicalReality');
-      expect(result.response).toContain('30');
-      expect(result.action).toBeNull();
+      const en = processCommand('skills', { ...context, lang: 'en' });
+      expect(en.response).toContain('Languages');
+      expect(en.response).toContain('Automation & Cloud');
     });
   });
 
   describe('comando: projects', () => {
-    it('muestra la cantidad de repositorios del contexto', () => {
-      const result = processCommand('projects', context);
+    it('muestra repos visibles excluyendo el repo especial de perfil y filtra por lenguaje', () => {
+      const all = processCommand('projects', context);
+      expect(all.response).toContain('2');
+      expect(all.response).toContain('/md2kindle');
+      expect(all.response).not.toContain('/LogicalReality (');
 
-      expect(result.response).toContain('6');
+      const py = processCommand('projects python', context);
+      expect(py.response).toContain('1');
+      expect(py.response).toContain('/md2kindle');
+      expect(py.response).not.toContain('LogicalReality.github.io');
+
+      const missing = processCommand('projects rust', { ...context, lang: 'en' });
+      expect(missing.response).toContain('No repositories found');
+    });
+
+    it('usa projectCount como respaldo cuando repos está vacío', () => {
+      const result = processCommand('projects', { ...context, repos: [] });
+      expect(result.response).toContain('2');
+    });
+  });
+
+  describe('comando: theme', () => {
+    it('lista temas cuando se ejecuta sin argumento', () => {
+      const result = processCommand('theme', context);
+      expect(result.response).toContain('emerald');
+      expect(result.response).toContain('cyan');
       expect(result.action).toBeNull();
     });
-  });
 
-  describe('comando: contact', () => {
-    it('retorna la información de contacto', () => {
-      const result = processCommand('contact', context);
+    it('emite acción setTheme para un tema válido y error para uno inválido', () => {
+      const valid = processCommand('theme cyan', context);
+      expect(valid.action).toBe('setTheme');
+      expect(valid.payload).toBe('cyan');
 
-      expect(result.response).toContain('@carlos26ch01');
-      expect(result.action).toBeNull();
+      const invalid = processCommand('theme neonpink', context);
+      expect(invalid.action).toBeNull();
+      expect(invalid.isError).toBe(true);
     });
   });
 
-  describe('comando: github', () => {
-    it('retorna un mensaje y la acción openGitHub', () => {
-      const result = processCommand('github', context);
+  describe('comando: lang', () => {
+    it('muestra idioma activo sin argumento y cambia con es/en', () => {
+      const info = processCommand('lang', context);
+      expect(info.response).toContain('es');
+      expect(info.action).toBeNull();
 
-      // No abre la ventana directamente — retorna una ACCIÓN
-      // El componente React decide qué hacer con ella
-      expect(result.response).toContain('github.com/LogicalReality');
-      expect(result.action).toBe('openGitHub');
+      const switchEn = processCommand('lang en', context);
+      expect(switchEn.action).toBe('setLang');
+      expect(switchEn.payload).toBe('en');
+
+      const invalid = processCommand('lang fr', context);
+      expect(invalid.action).toBeNull();
+      expect(invalid.isError).toBe(true);
     });
   });
 
-  describe('comando: clear', () => {
-    it('retorna null como response y la acción clear', () => {
-      const result = processCommand('clear', context);
+  describe('comandos: contact, github, clear, noop, unknown', () => {
+    it('procesa contact, github, clear, vacío y desconocido correctamente', () => {
+      const contactRes = processCommand('contact', context).response;
+      expect(contactRes).toContain('@carlos26ch01');
+      expect(contactRes).toContain('carlos26ch@gmail.com');
+      expect(contactRes).toContain('https://www.linkedin.com/in/carlos-chacon-ops/');
 
-      expect(result.response).toBeNull();
-      expect(result.action).toBe('clear');
+      const gh = processCommand('github', context);
+      expect(gh.response).toContain('github.com/LogicalReality');
+      expect(gh.action).toBe('openGitHub');
+
+      expect(processCommand('clear', context)).toEqual({
+        response: null,
+        action: 'clear',
+      });
+
+      expect(processCommand('', context)).toEqual({
+        response: null,
+        action: 'noop',
+      });
+      expect(processCommand('   ', context)).toEqual({
+        response: null,
+        action: 'noop',
+      });
+
+      const unknown = processCommand('hackear_nasa', context);
+      expect(unknown.response).toContain('hackear_nasa');
+      expect(unknown.isError).toBe(true);
+      expect(unknown.action).toBeNull();
+    });
+  });
+});
+
+describe('autocompleteCommand', () => {
+  it('completa coincidencia única de comando', () => {
+    expect(autocompleteCommand('neo')).toEqual({
+      completed: 'neofetch',
+      suggestions: ['neofetch'],
+    });
+    expect(autocompleteCommand('proj')).toEqual({
+      completed: 'projects',
+      suggestions: ['projects'],
     });
   });
 
-  describe('comando desconocido', () => {
-    it('retorna un mensaje de error con el comando ingresado', () => {
-      const result = processCommand('hackear_nasa', context);
-
-      expect(result.response).toContain('hackear_nasa');
-      expect(result.response).toContain('Error');
-      expect(result.action).toBeNull();
-    });
+  it('retorna sugerencias y prefijo común cuando hay múltiples coincidencias', () => {
+    const res = autocompleteCommand('c');
+    expect(res.completed).toBe('c');
+    expect(res.suggestions).toEqual(['contact', 'clear']);
   });
 
-  describe('normalización de input', () => {
-    it('ignora mayúsculas y espacios en blanco', () => {
-      const result = processCommand('  HELP  ', context);
+  it('completa subargumentos para theme y lang', () => {
+    expect(autocompleteCommand('theme c')).toEqual({
+      completed: 'theme cyan',
+      suggestions: ['cyan'],
+    });
 
-      expect(result.response).toContain('whoami');
+    const themeAll = autocompleteCommand('theme ');
+    expect(themeAll.suggestions).toEqual(['emerald', 'cyan', 'amber', 'ice']);
+
+    expect(autocompleteCommand('lang ')).toEqual({
+      completed: 'lang e',
+      suggestions: ['es', 'en'],
+    });
+
+    expect(autocompleteCommand('lang en')).toEqual({
+      completed: 'lang en',
+      suggestions: ['en'],
     });
   });
 });

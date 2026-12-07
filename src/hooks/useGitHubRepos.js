@@ -1,42 +1,67 @@
-/**
- * useGitHubRepos — Custom Hook para obtener repositorios de GitHub.
- *
- * Este hook encapsula TODO el ciclo de vida de los datos:
- * - Estado inicial (vacío, cargando)
- * - La llamada asíncrona a la API
- * - La transformación de los datos crudos al formato que la UI necesita
- * - El estado de éxito (repos disponibles)
- * - El estado de error (algo falló)
- *
- * ¿Por qué importa esto?
- * Tu componente App.jsx NO debería saber que los datos vienen de GitHub.
- * Podría venir de una base de datos local, de un archivo JSON, de cualquier
- * lado. Cuando la fuente cambia, solo cambiás el hook — la UI no se toca.
- *
- * Este patrón se llama "Data Fetching Hook" y es el equivalente React
- * de la capa Repository en arquitecturas hexagonales.
- *
- * @param {string} username - El nombre de usuario de GitHub
- * @param {number} [limit=6] - Máximo de repositorios a retornar
- * @returns {{ repos: Array, loading: boolean, error: string|null }}
- */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { readCache, writeCache, clearCache } from '../utils/cache';
+import { formatGitHubRepos } from '../utils/github';
 
-export function useGitHubRepos(username, limit = 6) {
-  const [repos, setRepos] = useState([]);
-  const [loading, setLoading] = useState(true);
+const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutos
+const getCacheKey = (username, limit) => `repos_cache_${username}_${limit}`;
+
+/**
+ * Custom Hook para obtener repositorios de GitHub con caché TTL y AbortController.
+ *
+ * @param {string} username - Nombre de usuario de GitHub
+ * @param {number} [limit=10] - Máximo de repositorios a retornar
+ * @returns {{ repos: Array, loading: boolean, error: string|null, refetch: Function }}
+ */
+export function useGitHubRepos(username, limit = 10) {
+  const [repos, setRepos] = useState(() => {
+    if (!username) return [];
+    const cached = readCache(getCacheKey(username, limit), CACHE_TTL_MS);
+    return Array.isArray(cached) ? cached : [];
+  });
+  const [loading, setLoading] = useState(() => {
+    if (!username) return false;
+    const cached = readCache(getCacheKey(username, limit), CACHE_TTL_MS);
+    return !Array.isArray(cached);
+  });
   const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const refetch = useCallback(() => {
+    if (!username) return;
+    clearCache(getCacheKey(username, limit));
+    setReloadKey((prev) => prev + 1);
+  }, [username, limit]);
 
   useEffect(() => {
-    if (!username) return;
+    const controller = new AbortController();
 
-    const fetchRepos = async () => {
+    const syncRepos = async () => {
+      await Promise.resolve();
+      if (controller.signal.aborted) return;
+
+      if (!username) {
+        setRepos([]);
+        setLoading(false);
+        setError(null);
+        return;
+      }
+
+      const cacheKey = getCacheKey(username, limit);
+      const cached = readCache(cacheKey, CACHE_TTL_MS);
+      if (Array.isArray(cached)) {
+        setRepos(cached);
+        setLoading(false);
+        setError(null);
+        return;
+      }
+
       setLoading(true);
       setError(null);
 
       try {
         const response = await fetch(
-          `https://api.github.com/users/${username}/repos?sort=updated&per_page=${limit}`
+          `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=${limit}`,
+          { signal: controller.signal }
         );
 
         if (!response.ok) {
@@ -44,25 +69,30 @@ export function useGitHubRepos(username, limit = 6) {
         }
 
         const data = await response.json();
+        const formatted = formatGitHubRepos(data);
 
-        const formatted = data.map(repo => ({
-          name: repo.name,
-          lang: repo.language || 'Plain Text',
-          stars: repo.stargazers_count,
-          desc: repo.description || 'Sin descripción disponible.',
-          url: repo.html_url,
-        }));
-
-        setRepos(formatted);
+        writeCache(cacheKey, formatted);
+        if (!controller.signal.aborted) {
+          setRepos(formatted);
+        }
       } catch (err) {
-        setError(err.message);
+        if (err.name === 'AbortError' || controller.signal.aborted) {
+          return;
+        }
+        setError(err.message || 'Error al cargar repositorios.');
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
-    fetchRepos();
-  }, [username, limit]);
+    syncRepos();
 
-  return { repos, loading, error };
+    return () => {
+      controller.abort();
+    };
+  }, [username, limit, reloadKey]);
+
+  return { repos, loading, error, refetch };
 }

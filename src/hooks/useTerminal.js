@@ -1,70 +1,169 @@
-/**
- * useTerminal — Custom Hook para el motor de la terminal interactiva.
- *
- * Este hook gestiona TODO lo relacionado con la terminal:
- * - El estado del input actual (command)
- * - El historial de mensajes (history)
- * - El procesamiento de comandos al presionar Enter
- *
- * ¿Por qué recibe `age` y `projectCount` como parámetros
- * en vez de calcularlos él mismo?
- *
- * INYECCIÓN DE DEPENDENCIAS.
- * El hook no debería ser responsable de saber quién es el usuario
- * ni cuántos proyectos hay. Esos datos vienen de otros hooks
- * (useAge, useGitHubRepos). Le llegamos los datos ya calculados
- * y él los usa para responder comandos como `whoami` o `projects`.
- *
- * Beneficio: si mañana `age` viene de una base de datos en vez de
- * una fecha hardcodeada, el hook de terminal NO cambia en absoluto.
- *
- * @param {Object} context - Datos externos que los comandos necesitan
- * @param {number} context.age - La edad del usuario
- * @param {number} context.projectCount - Cantidad de repos cargados
- */
-import { useState, useCallback } from 'react';
-import { processCommand } from '../utils/processCommand';
+import { useState, useCallback, useRef } from 'react';
+import { PROFILE } from '../config';
+import { autocompleteCommand, processCommand } from '../utils/processCommand';
 
 const INITIAL_HISTORY = [
-  { type: 'system', content: 'Iniciando sistema... OK' },
-  { type: 'system', content: 'Conexión establecida con gateway: LogicalReality' },
+  { id: 1, type: 'system', i18nKey: 'bootInit' },
+  { id: 2, type: 'system', i18nKey: 'bootGateway' },
+  { id: 3, type: 'hint', i18nKey: 'bootHint' },
 ];
 
-export function useTerminal({ age = 0, projectCount = 0 } = {}) {
+/**
+ * Custom Hook para la terminal interactiva con historial ↑/↓, Tab autocomplete y Ctrl+L.
+ */
+export function useTerminal({
+  age = 0,
+  projectCount = 0,
+  locale = 'es',
+  themeId = 'emerald',
+  repos = [],
+  onThemeChange,
+  onLocaleChange,
+} = {}) {
   const [command, setCommand] = useState('');
   const [history, setHistory] = useState(INITIAL_HISTORY);
 
-  // useCallback memoriza la función entre renders.
-  // Sin esto, handleCommand se recrea en cada render → el input
-  // recibe una nueva referencia en cada keystroke → ineficiencia.
-  // age y projectCount son dependencias: si cambian, recreamos la función.
-  const handleCommand = useCallback((e) => {
-    if (e.key !== 'Enter') return;
+  const nextIdRef = useRef(INITIAL_HISTORY.length + 1);
+  const executedCommandsRef = useRef([]);
+  const cursorRef = useRef(-1);
+  const draftRef = useRef('');
 
-    const result = processCommand(command, { age, projectCount });
+  const executeCommand = useCallback(
+    (rawCmd) => {
+      const trimmed = String(rawCmd ?? '').trim();
+      const result = processCommand(trimmed, {
+        age,
+        projectCount,
+        lang: locale,
+        themeId,
+        repos,
+      });
 
-    // El action 'clear' es el único que vacía el historial
-    if (result.action === 'clear') {
-      setHistory([]);
+      if (result.action === 'noop') {
+        setCommand('');
+        return;
+      }
+
+      const historyList = executedCommandsRef.current;
+      if (historyList[historyList.length - 1] !== trimmed) {
+        historyList.push(trimmed);
+      }
+      cursorRef.current = -1;
+      draftRef.current = '';
+
+      if (result.action === 'clear') {
+        setHistory([]);
+        setCommand('');
+        return;
+      }
+
+      if (result.action === 'openGitHub') {
+        window.open(PROFILE.githubUrl, '_blank', 'noopener,noreferrer');
+      } else if (result.action === 'setTheme' && result.payload) {
+        onThemeChange?.(result.payload);
+      } else if (result.action === 'setLang' && result.payload) {
+        onLocaleChange?.(result.payload);
+      }
+
+      const userId = nextIdRef.current++;
+      const systemId = nextIdRef.current++;
+
+      setHistory((prev) => [
+        ...prev,
+        { id: userId, type: 'user', content: `$ ${trimmed}` },
+        {
+          id: systemId,
+          type: result.isError ? 'error' : 'system',
+          content: result.response,
+        },
+      ]);
+
       setCommand('');
-      return;
-    }
+    },
+    [age, projectCount, locale, themeId, repos, onThemeChange, onLocaleChange]
+  );
 
-    // Efecto de navegador delegado al límite del hook:
-    // el hook sabe que la acción es "abrir GitHub", pero
-    // podríamos moverlo al componente si quisiéramos 100% pure.
-    if (result.action === 'openGitHub') {
-      window.open('https://github.com/LogicalReality', '_blank');
-    }
+  const handleCommandChange = useCallback((value) => {
+    setCommand(value);
+    cursorRef.current = -1;
+  }, []);
 
-    setHistory(prev => [
-      ...prev,
-      { type: 'user', content: `> ${command}` },
-      { type: 'system', content: result.response },
-    ]);
+  const handleKeyDown = useCallback(
+    (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        setHistory([]);
+        return;
+      }
 
-    setCommand('');
-  }, [command, age, projectCount]);
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const { completed, suggestions } = autocompleteCommand(command);
+        if (suggestions.length === 1) {
+          setCommand(completed);
+          return;
+        }
+        if (suggestions.length > 1) {
+          if (completed !== command) {
+            setCommand(completed);
+          } else {
+            const hintId = nextIdRef.current++;
+            setHistory((prev) => [
+              ...prev,
+              {
+                id: hintId,
+                type: 'hint',
+                content: suggestions.join('   '),
+              },
+            ]);
+          }
+        }
+        return;
+      }
 
-  return { history, command, setCommand, handleCommand };
+      if (e.key === 'ArrowUp') {
+        const list = executedCommandsRef.current;
+        if (list.length === 0) return;
+        e.preventDefault();
+
+        if (cursorRef.current === -1) {
+          draftRef.current = command;
+          cursorRef.current = list.length - 1;
+        } else if (cursorRef.current > 0) {
+          cursorRef.current -= 1;
+        }
+
+        setCommand(list[cursorRef.current]);
+        return;
+      }
+
+      if (e.key === 'ArrowDown') {
+        const list = executedCommandsRef.current;
+        if (cursorRef.current === -1) return;
+        e.preventDefault();
+
+        if (cursorRef.current < list.length - 1) {
+          cursorRef.current += 1;
+          setCommand(list[cursorRef.current]);
+        } else {
+          cursorRef.current = -1;
+          setCommand(draftRef.current);
+        }
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        executeCommand(command);
+      }
+    },
+    [command, executeCommand]
+  );
+
+  return {
+    history,
+    command,
+    setCommand: handleCommandChange,
+    handleKeyDown,
+    executeCommand,
+  };
 }
