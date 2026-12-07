@@ -1,71 +1,71 @@
 @import "tailwindcss";
 
+:root {
+  --bg: #09090b;
+  --surface: #111114;
+  --surface-elevated: #17171c;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --subtle: #71717a;
+  --accent: #00FF91;
+  --accent-rgb: 0 255 145;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background-color: black;
-  color: white;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* ─── Efectos CRT / Fallout ───────────────────────────────────────────────── */
-
-/**
- * ¿Por qué esto está aquí y no en el JSX?
- * Separación de Concerns (SoC): el CSS describe CÓMO se ve algo.
- * El JSX describe QUÉ existe. Mezclarlos en un <style> tag dentro
- * del componente viola ese principio y crea problemas prácticos:
- * el browser no puede cachear estilos inyectados dinámicamente,
- * y los DevTools de CSS no los muestran correctamente.
- */
-@keyframes crt-roll {
-  0%   { transform: translateY(-100%); }
-  100% { transform: translateY(100%); }
+.font-mono {
+  font-family: var(--font-mono);
 }
 
-.animate-crt-roll {
-  animation: crt-roll 4s linear infinite;
+.surface-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-.crt-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%),
-    linear-gradient(
-      90deg,
-      rgba(0, 255, 145, 0.02),
-      rgba(0, 255, 145, 0.01),
-      rgba(0, 255, 145, 0.02)
-    );
-  background-size: 100% 3px, 2px 100%;
-  z-index: 50;
+.terminal-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
-/* ─── Premium UI Effects ─────────────────────────────────────────────────── */
-
-.glass-panel {
-  background: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 255, 145, 0.2);
+.terminal-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-.neon-glow {
-  box-shadow: 0 0 10px rgba(0, 255, 145, 0.2), inset 0 0 10px rgba(0, 255, 145, 0.1);
+.terminal-scroll::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.text-neon-glow {
-  text-shadow: 0 0 5px rgba(0, 255, 145, 0.5);
+.terminal-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 9999px;
 }
 
-@keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-5px); }
-  100% { transform: translateY(0px); }
-}
-
-.animate-float {
-  animation: float 6s ease-in-out infinite;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

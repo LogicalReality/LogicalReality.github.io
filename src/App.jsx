@@ -1,66 +1,114 @@
+import { useMemo } from 'react';
+import {
+  PROFILE,
+  GITHUB_USERNAME,
+  FEATURED_REPOS,
+  HIDDEN_REPOS,
+} from './config';
 import { useAge } from './hooks/useAge';
 import { useGitHubRepos } from './hooks/useGitHubRepos';
 import { useTerminal } from './hooks/useTerminal';
+import { useLocale } from './hooks/useLocale';
+import { useTheme } from './hooks/useTheme';
+import { filterAndSortProjects } from './utils/projects';
 import { Header } from './components/Header';
 import { IdentityCard } from './components/IdentityCard';
 import { TerminalWindow } from './components/TerminalWindow';
+import { SkillsSection } from './components/SkillsSection';
 import { ProjectList } from './components/ProjectList';
 import { ContributionGraph } from './components/ContributionGraph';
+import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
-import { CRTOverlay } from './components/CRTOverlay';
-import { MatrixBackground } from './components/MatrixBackground';
-import { GITHUB_USERNAME, ACCENT_COLOR } from './config';
 
 /**
- * App — El Orquestador.
- *
- * Este componente ya no hace NADA por sí solo.
- * No calcula datos, no hace fetch, no procesa comandos.
- * Solo conecta hooks con componentes — datos con vista.
- *
- * Leé esto como si fuera el índice de un libro:
- * te dice QUÉ existe y CÓMO se conecta, pero el "cómo funciona"
- * está en cada capítulo (hook/componente) por separado.
+ * App — Orquestador principal de estado, tema, idioma y secciones.
  */
 const App = () => {
-  const age = useAge('1996-01-26');
-  const { repos: projects, loading } = useGitHubRepos(GITHUB_USERNAME);
-  const { history, command, setCommand, handleCommand } = useTerminal({
-    age,
-    projectCount: projects.length,
-  });
+  const { locale, setLocale, toggleLocale, t } = useLocale();
+  const { themeId, theme, themes, setThemeId } = useTheme();
+  const age = useAge(PROFILE.birthDate);
+  const { repos: projects, loading, error, refetch } = useGitHubRepos(
+    GITHUB_USERNAME,
+    30
+  );
+
+  const visibleProjectCount = useMemo(
+    () =>
+      filterAndSortProjects(projects, {
+        featuredNames: FEATURED_REPOS,
+        excludeNames: HIDDEN_REPOS,
+      }).length,
+    [projects]
+  );
+
+  const { history, command, setCommand, handleKeyDown, executeCommand } =
+    useTerminal({
+      age,
+      projectCount: visibleProjectCount,
+      locale,
+      themeId,
+      repos: projects,
+      onThemeChange: setThemeId,
+      onLocaleChange: setLocale,
+    });
 
   return (
     <div
-      className="min-h-screen bg-black font-mono p-4 md:p-8 flex flex-col items-center relative overflow-hidden"
-      style={{ color: ACCENT_COLOR }}
+      id="top"
+      className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col"
     >
-      <Header accentColor={ACCENT_COLOR} />
+      <Header
+        locale={locale}
+        onToggleLocale={toggleLocale}
+        themeId={themeId}
+        themes={themes}
+        onSelectTheme={setThemeId}
+        accentColor={theme.hex}
+        t={t}
+      />
 
-      <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
-        {/* Sidebar */}
-        <IdentityCard age={age} accentColor={ACCENT_COLOR} />
+      <main className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 md:py-12 space-y-12 md:space-y-16 flex-1">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-5">
+            <IdentityCard
+              age={age}
+              projectCount={visibleProjectCount}
+              locale={locale}
+              t={t}
+              accentColor={theme.hex}
+            />
+          </div>
 
-        {/* Main Content */}
-        <div className="md:col-span-2 space-y-8">
-          <TerminalWindow
-            history={history}
-            command={command}
-            onCommandChange={(e) => setCommand(e.target.value)}
-            onKeyDown={handleCommand}
-            accentColor={ACCENT_COLOR}
-          />
-
-          <ProjectList projects={projects} loading={loading} accentColor={ACCENT_COLOR} />
-
-          <ContributionGraph />
+          <div className="lg:col-span-7">
+            <TerminalWindow
+              history={history}
+              command={command}
+              onCommandChange={setCommand}
+              onKeyDown={handleKeyDown}
+              onQuickCommand={executeCommand}
+              accentColor={theme.hex}
+              t={t}
+            />
+          </div>
         </div>
-      </div>
 
-      <Footer accentColor={ACCENT_COLOR} />
+        <SkillsSection t={t} accentColor={theme.hex} />
 
-      <MatrixBackground />
-      <CRTOverlay />
+        <ProjectList
+          projects={projects}
+          loading={loading}
+          error={error}
+          onRetry={refetch}
+          t={t}
+          accentColor={theme.hex}
+        />
+
+        <ContributionGraph t={t} accentColor={theme.hex} />
+
+        <ContactSection t={t} accentColor={theme.hex} />
+      </main>
+
+      <Footer t={t} />
     </div>
   );
 };

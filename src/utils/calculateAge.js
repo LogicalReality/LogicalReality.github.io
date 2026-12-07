@@ -1,28 +1,38 @@
 /**
- * Calcula la edad a partir de una fecha de nacimiento.
+ * Calcula la edad a partir de una fecha de nacimiento sin sesgos de zona horaria.
  *
- * ¿Por qué es una función separada?
- * Porque calcular la edad es LÓGICA PURA: recibe un dato (fecha),
- * retorna un dato (número). No necesita saber nada de React,
- * ni de componentes, ni de la UI. Si mañana movemos esto a
- * una app de Node.js, funciona igual.
+ * Parseamos 'YYYY-MM-DD' manualmente en componentes locales en lugar de
+ * usar `new Date(birthDateString)`, que JavaScript interpreta como UTC
+ * y provoca desfasajes de 1 día en husos horarios negativos.
  *
  * @param {string} birthDateString - Fecha en formato 'YYYY-MM-DD'
+ * @param {Date} [referenceDate=new Date()] - Fecha de referencia para el cálculo
  * @returns {number} La edad actual en años
  */
-export function calculateAge(birthDateString) {
-  const birthDate = new Date(birthDateString);
-  const today = new Date();
+export function calculateAge(birthDateString, referenceDate = new Date()) {
+  if (!birthDateString) return 0;
 
-  let age = today.getFullYear() - birthDate.getFullYear();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(birthDateString).trim());
+  if (!match) return 0;
 
-  const monthDiff = today.getMonth() - birthDate.getMonth();
+  const birthYear = Number(match[1]);
+  const birthMonth = Number(match[2]);
+  const birthDay = Number(match[3]);
 
-  // Si aún no llegó el mes del cumpleaños, o si estamos en el mes
-  // pero no llegó el día, restamos un año.
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+  if (birthMonth < 1 || birthMonth > 12 || birthDay < 1 || birthDay > 31) {
+    return 0;
+  }
+
+  let age = referenceDate.getFullYear() - birthYear;
+  const currentMonth = referenceDate.getMonth() + 1;
+  const currentDay = referenceDate.getDate();
+
+  if (
+    currentMonth < birthMonth ||
+    (currentMonth === birthMonth && currentDay < birthDay)
+  ) {
     age--;
   }
 
-  return age;
+  return Math.max(0, age);
 }

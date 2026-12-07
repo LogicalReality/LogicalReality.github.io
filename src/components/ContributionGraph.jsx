@@ -1,101 +1,178 @@
-/**
- * ContributionGraph — Gráfico de contribuciones reales de GitHub.
- *
- * Este componente muestra las últimas 8 semanas de actividad real del usuario.
- * La lógica de fetch está en useContributions — este componente solo se ocupa
- * de CÓMO se ve, no de DÓNDE vienen los datos.
- *
- * Estados:
- * - loading: muestra un skeleton con celdas apagadas animadas
- * - error: fallback a datos simulados con un indicador "Offline"
- * - success: celdas coloreadas según nivel de actividad real
- *
- * Paleta de intensidades (neon verde sobre negro):
- * 0 → casi transparente  (sin actividad)
- * 1 → #00FF41 al 20%
- * 2 → #00FF41 al 40%
- * 3 → #00FF41 al 70%
- * 4 → #00FF41 sólido     (máxima actividad)
- */
+import { useState } from 'react';
 import { useContributions } from '../hooks/useContributions';
 import { GITHUB_USERNAME } from '../config';
 
-const INTENSITIES = [
-  'bg-[#00FF9114]',
-  'bg-[#00FF9133]',
-  'bg-[#00FF9166]',
-  'bg-[#00FF91B3]',
-  'bg-[#00FF91]',
-];
+const WEEKS_TO_SHOW = 52;
+const DAYS_PER_WEEK = 7;
+const INTENSITY_ALPHAS = [0.08, 0.25, 0.45, 0.72, 1];
 
-const SKELETON_DAYS = Array.from({ length: 56 }, (_, i) => i);
+const SKELETON_WEEKS = Array.from({ length: WEEKS_TO_SHOW }, (_, w) =>
+  Array.from({ length: DAYS_PER_WEEK }, (_, d) => `${w}-${d}`)
+);
 
-export function ContributionGraph() {
-  const { days, loading, error, total } = useContributions(GITHUB_USERNAME, 8);
+const FALLBACK_WEEKS = Array.from({ length: WEEKS_TO_SHOW }, (_, w) =>
+  Array.from({ length: DAYS_PER_WEEK }, (_, d) => {
+    const idx = w * DAYS_PER_WEEK + d;
+    return {
+      id: `fallback-${w}-${d}`,
+      level: Math.max(0, Math.min(4, Math.floor(Math.sin(idx * 0.45) * 2 + 2))),
+    };
+  })
+);
 
-  if (loading) {
-    return (
-      <div className="glass-panel p-4 md:p-6 rounded-lg neon-glow animate-float" style={{ animationDelay: '3s' }}>
-        <h2 className="text-[10px] mb-3 uppercase tracking-[0.2em] opacity-40 italic">
-          System_Contribution_Log
-        </h2>
-        <div className="flex flex-wrap gap-1">
-          {SKELETON_DAYS.map((i) => (
-            <div
-              key={i}
-              className="w-3 h-3 rounded-sm bg-[#00FF4114] animate-pulse"
-            />
-          ))}
-        </div>
-        <p className="text-[9px] mt-2 opacity-30 italic">Syncing data...</p>
-      </div>
-    );
-  }
+function getCellStyle(level) {
+  const alpha = INTENSITY_ALPHAS[level] ?? INTENSITY_ALPHAS[0];
+  return { backgroundColor: `rgb(var(--accent-rgb) / ${alpha})` };
+}
 
-  if (error) {
-    // Fallback: datos simulados con patrón senoidal
-    const fallbackDays = SKELETON_DAYS.map((i) => ({
-      level: Math.floor(Math.sin(i * 0.5) * 2 + 2),
-      date: '',
-      count: 0,
-    }));
+/**
+ * ContributionGraph — Mapa anual de contribuciones (52 semanas × 7 días) con lectura interactiva.
+ */
+export function ContributionGraph({ t, accentColor }) {
+  const { weeks, loading, error, total } = useContributions(
+    GITHUB_USERNAME,
+    WEEKS_TO_SHOW
+  );
+  const [activeDay, setActiveDay] = useState(null);
 
-    return (
-      <div className="glass-panel p-4 md:p-6 rounded-lg neon-glow animate-float" style={{ animationDelay: '3s' }}>
-        <h2 className="text-[10px] mb-3 uppercase tracking-[0.2em] opacity-40 italic">
-          System_Contribution_Log
-        </h2>
-        <div className="flex flex-wrap gap-1">
-          {fallbackDays.map((day, i) => (
-            <div
-              key={i}
-              className={`w-3 h-3 rounded-sm ${INTENSITIES[day.level] ?? INTENSITIES[0]}`}
-              title="Simulated (offline)"
-            />
-          ))}
-        </div>
-        <p className="text-[9px] mt-2 opacity-30 italic">⚠ Data_Offline — Simulated</p>
-      </div>
-    );
-  }
+  const formatDayDetail = (day) => {
+    if (!day) return t.activity.hoverDefault;
+    const template =
+      day.count === 1 ? t.activity.dayDetailSingular : t.activity.dayDetail;
+    return template
+      .replace('{date}', day.date)
+      .replace('{count}', String(day.count));
+  };
+
+  const weekdaySlots = [
+    '',
+    t.activity.weekdays[0],
+    '',
+    t.activity.weekdays[1],
+    '',
+    t.activity.weekdays[2],
+    '',
+  ];
 
   return (
-    <div className="glass-panel p-4 md:p-6 rounded-lg neon-glow animate-float" style={{ animationDelay: '3s' }}>
-      <h2 className="text-[10px] mb-3 uppercase tracking-[0.2em] opacity-40 italic">
-        System_Contribution_Log — {total} contributions/year
-      </h2>
-      <div className="flex flex-wrap gap-1">
-        {days.map((day) => (
-          <div
-            key={day.date}
-            className={`w-3 h-3 rounded-sm ${INTENSITIES[day.level] ?? INTENSITIES[0]}`}
-            title={`${day.date}: ${day.count} contributions`}
-          />
-        ))}
+    <section id="activity" className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <p
+            className="font-mono text-xs tracking-widest uppercase"
+            style={{ color: accentColor }}
+          >
+            {t.activity.eyebrow}
+          </p>
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100 mt-1">
+            {t.activity.title}
+          </h2>
+        </div>
+
+        {!loading && !error && (
+          <p className="font-mono text-xs text-zinc-400">
+            {t.activity.yearSummary.replace('{total}', String(total))}
+          </p>
+        )}
       </div>
-      <p className="text-[9px] mt-2 opacity-30 italic">
-        github.com/{GITHUB_USERNAME} — last 8 weeks
-      </p>
-    </div>
+
+      <div className="surface-card rounded-xl p-5 space-y-4">
+        <div className="flex items-center justify-between gap-4 font-mono text-xs text-zinc-400 min-h-5">
+          <span>
+            {loading
+              ? t.activity.syncing
+              : error
+                ? t.activity.offline
+                : formatDayDetail(activeDay)}
+          </span>
+        </div>
+
+        <div className="flex items-start gap-2">
+          <div
+            className="hidden sm:flex flex-col gap-1 text-[10px] font-mono text-zinc-500 pr-1 select-none shrink-0"
+            aria-hidden="true"
+          >
+            {weekdaySlots.map((label, idx) => (
+              <span key={idx} className="h-3 leading-3">
+                {label}
+              </span>
+            ))}
+          </div>
+
+          {loading ? (
+            <div className="flex gap-1 overflow-x-auto pb-2 terminal-scroll flex-1">
+              {SKELETON_WEEKS.map((week, wIdx) => (
+                <div key={wIdx} className="flex flex-col gap-1 shrink-0">
+                  {week.map((cellKey) => (
+                    <div
+                      key={cellKey}
+                      className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2px] animate-pulse"
+                      style={getCellStyle(0)}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          ) : error ? (
+            <div className="flex gap-1 overflow-x-auto pb-2 terminal-scroll flex-1">
+              {FALLBACK_WEEKS.map((week, wIdx) => (
+                <div key={wIdx} className="flex flex-col gap-1 shrink-0">
+                  {week.map((day) => (
+                    <div
+                      key={day.id}
+                      className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2px]"
+                      style={getCellStyle(day.level)}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div
+              className="flex gap-1 overflow-x-auto pb-2 terminal-scroll flex-1"
+              onMouseLeave={() => setActiveDay(null)}
+            >
+              {weeks.map((week, wIdx) => (
+                <div
+                  key={week[0]?.date ?? wIdx}
+                  className="flex flex-col gap-1 shrink-0"
+                >
+                  {week.map((day) => (
+                    <button
+                      key={day.date}
+                      type="button"
+                      onMouseEnter={() => setActiveDay(day)}
+                      onFocus={() => setActiveDay(day)}
+                      onBlur={() => setActiveDay(null)}
+                      aria-label={formatDayDetail(day)}
+                      className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2px] border-0 p-0 cursor-default transition-transform hover:scale-125 focus:scale-125"
+                      style={getCellStyle(day.level)}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/[0.06] font-mono text-[11px] text-zinc-500">
+          <span>
+            github.com/{GITHUB_USERNAME} · {t.activity.windowLabel}
+          </span>
+
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span>{t.activity.less}</span>
+            {INTENSITY_ALPHAS.map((alpha, idx) => (
+              <span
+                key={idx}
+                className="w-2.5 h-2.5 rounded-[2px] inline-block"
+                style={{ backgroundColor: `rgb(var(--accent-rgb) / ${alpha})` }}
+              />
+            ))}
+            <span>{t.activity.more}</span>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
