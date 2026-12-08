@@ -41,6 +41,32 @@ jobs:
       - name: Run tests
         run: pnpm test:run
 
+      - name: Fetch GitHub contributions snapshot
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api graphql -F login="LogicalReality" -f query='
+            query($login: String!) {
+              user(login: $login) {
+                contributionsCollection {
+                  contributionCalendar {
+                    totalContributions
+                    weeks {
+                      contributionDays {
+                        date
+                        contributionCount
+                        contributionLevel
+                      }
+                    }
+                  }
+                }
+              }
+            }' --jq '{
+              totalContributions: .data.user.contributionsCollection.contributionCalendar.totalContributions,
+              contributions: [.data.user.contributionsCollection.contributionCalendar.weeks[].contributionDays]
+            }' > public/contributions.json
+
       - name: Build
         run: pnpm build
 

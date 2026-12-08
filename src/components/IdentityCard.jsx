@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Mail } from 'lucide-react';
 import { PROFILE, SOCIAL_LINKS } from '../config';
 import { GitHubIcon, XIcon } from './BrandIcons';
 
@@ -94,9 +94,10 @@ export function IdentityCard({ age, projectCount, locale, t, accentColor }) {
 
           <a
             href="#contact"
-            className="inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-100 border border-transparent hover:border-white/10 transition-colors"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium border border-white/10 text-zinc-200 hover:bg-white/[0.05] transition-colors"
           >
-            {t.hero.actions.contact}
+            <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{t.hero.actions.contact}</span>
           </a>
         </div>
       </div>

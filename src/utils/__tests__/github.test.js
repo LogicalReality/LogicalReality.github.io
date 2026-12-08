@@ -106,6 +106,28 @@ describe('github utils', () => {
       });
     });
 
+    it('agrupa arreglos planos (formato jogruber.de v4) en semanas y toma total.lastYear', () => {
+      const flat = {
+        total: { lastYear: 42 },
+        contributions: Array.from({ length: 14 }, (_, idx) => ({
+          date: `2026-02-${String(idx + 1).padStart(2, '0')}`,
+          count: idx === 0 ? 3 : 1,
+          level: idx === 0 ? 3 : 1,
+        })),
+      };
+
+      const result = transformContributions(flat, 12);
+
+      expect(result.total).toBe(42);
+      expect(result.days).toHaveLength(14);
+      expect(result.weeks.length).toBeGreaterThanOrEqual(2);
+      expect(result.days[0]).toEqual({
+        date: '2026-02-01',
+        count: 3,
+        level: 3,
+      });
+    });
+
     it('maneja payloads vacíos sin lanzar errores', () => {
       expect(transformContributions({}, 12)).toEqual({
         weeks: [],

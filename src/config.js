@@ -36,8 +36,8 @@ export const SOCIAL_LINKS = {
   },
   x: {
     label: 'X (Twitter)',
-    handle: '@carlos26ch01',
-    url: 'https://x.com/carlos26ch01',
+    handle: '@carloschacnv',
+    url: 'https://x.com/carloschacnv',
   },
   email: {
     label: 'Email',

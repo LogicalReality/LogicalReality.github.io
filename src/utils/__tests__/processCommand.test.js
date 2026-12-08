@@ -153,7 +153,7 @@ describe('processCommand', () => {
   describe('comandos: contact, github, clear, noop, unknown', () => {
     it('procesa contact, github, clear, vacío y desconocido correctamente', () => {
       const contactRes = processCommand('contact', context).response;
-      expect(contactRes).toContain('@carlos26ch01');
+      expect(contactRes).toContain('@carloschacnv');
       expect(contactRes).toContain('carlos26ch@gmail.com');
       expect(contactRes).toContain('https://www.linkedin.com/in/carlos-chacon-ops/');
 

@@ -3,7 +3,7 @@ import { readCache, writeCache } from '../utils/cache';
 import { transformContributions } from '../utils/github';
 
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hora
-const getCacheKey = (username) => `contributions_cache_${username}`;
+const getCacheKey = (username) => `contributions_cache_v2_${username}`;
 
 function readInitialContributions(username, weeksToShow) {
   if (!username) return null;
@@ -14,17 +14,23 @@ function readInitialContributions(username, weeksToShow) {
   return null;
 }
 
+async function fetchJsonWithSignal(url, signal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  return response.json();
+}
+
 /**
  * Custom Hook para obtener contribuciones reales de GitHub.
  *
- * Cachea el payload crudo por usuario y aplica transformContributions(raw, weeksToShow)
- * para preservar semanas/días y permitir variar weeksToShow sin invalidar la caché.
- *
- * @param {string} username - Nombre de usuario de GitHub
- * @param {number} [weeksToShow=12] - Cantidad de semanas a mostrar
- * @returns {{ weeks: Array, days: Array, loading: boolean, error: string|null, total: number }}
+ * Orden de fuentes:
+ * 1. API pública jogruber.de/v4 (CORS habilitado, rápida)
+ * 2. Proxy deno.dev
+ * 3. Snapshot estático ./contributions.json generado en GitHub Actions
  */
-export function useContributions(username, weeksToShow = 12) {
+export function useContributions(username, weeksToShow = 52) {
   const [weeks, setWeeks] = useState(
     () => readInitialContributions(username, weeksToShow)?.weeks ?? []
   );
@@ -70,40 +76,44 @@ export function useContributions(username, weeksToShow = 12) {
       setLoading(true);
       setError(null);
 
-      try {
-        const response = await fetch(
-          `https://github-contributions-api.deno.dev/${encodeURIComponent(username)}.json`,
-          { signal: controller.signal }
-        );
+      const encodedUser = encodeURIComponent(username);
+      const sources = [
+        `https://github-contributions-api.jogruber.de/v4/${encodedUser}?y=last`,
+        `https://github-contributions-api.deno.dev/${encodedUser}.json`,
+        './contributions.json',
+      ];
 
-        if (!response.ok) {
-          throw new Error(`API respondió con status ${response.status}`);
-        }
+      let rawPayload = null;
+      let lastError = null;
 
-        const data = await response.json();
-        const rawPayload = {
-          contributions: Array.isArray(data?.contributions) ? data.contributions : [],
-          totalContributions: data?.totalContributions ?? 0,
-        };
-
-        writeCache(cacheKey, rawPayload);
-
-        if (!controller.signal.aborted) {
-          const transformed = transformContributions(rawPayload, weeksToShow);
-          setWeeks(transformed.weeks);
-          setDays(transformed.days);
-          setTotal(transformed.total);
-        }
-      } catch (err) {
-        if (err.name === 'AbortError' || controller.signal.aborted) {
-          return;
-        }
-        setError(err.message || 'Error al obtener contribuciones.');
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
+      for (const url of sources) {
+        try {
+          const data = await fetchJsonWithSignal(url, controller.signal);
+          if (Array.isArray(data?.contributions) && data.contributions.length > 0) {
+            rawPayload = data;
+            break;
+          }
+        } catch (err) {
+          if (err.name === 'AbortError' || controller.signal.aborted) {
+            return;
+          }
+          lastError = err;
         }
       }
+
+      if (controller.signal.aborted) return;
+
+      if (rawPayload) {
+        writeCache(cacheKey, rawPayload);
+        const transformed = transformContributions(rawPayload, weeksToShow);
+        setWeeks(transformed.weeks);
+        setDays(transformed.days);
+        setTotal(transformed.total);
+      } else {
+        setError(lastError?.message || 'Error al obtener contribuciones.');
+      }
+
+      setLoading(false);
     };
 
     syncContributions();

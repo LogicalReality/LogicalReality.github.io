@@ -14,19 +14,6 @@ export const LEVEL_MAP = {
  * Normaliza la respuesta cruda de repositorios de la REST API de GitHub.
  *
  * @param {Array} rawRepos
- * @returns {Array<{
- *   id: number|string,
- *   name: string,
- *   lang: string,
- *   stars: number,
- *   forks: number,
- *   desc: string,
- *   url: string,
- *   homepage: string,
- *   topics: string[],
- *   updatedAt: string|null,
- *   isFork: boolean
- * }>}
  */
 export function formatGitHubRepos(rawRepos) {
   if (!Array.isArray(rawRepos)) return [];
@@ -46,40 +33,88 @@ export function formatGitHubRepos(rawRepos) {
   }));
 }
 
+function normalizeContributionDay(day) {
+  const count = day.count ?? day.contributionCount ?? 0;
+  const level =
+    typeof day.level === 'number'
+      ? Math.max(0, Math.min(4, day.level))
+      : (LEVEL_MAP[day.contributionLevel] ?? 0);
+
+  return {
+    date: day.date,
+    count,
+    level,
+  };
+}
+
+function groupDaysIntoWeeks(flatDays) {
+  const weeks = [];
+  let currentWeek = [];
+
+  for (const rawDay of flatDays) {
+    if (!rawDay || !rawDay.date) continue;
+    const normalized = normalizeContributionDay(rawDay);
+    const weekday = new Date(`${normalized.date}T00:00:00Z`).getUTCDay();
+
+    if (weekday === 0 && currentWeek.length > 0) {
+      weeks.push(currentWeek);
+      currentWeek = [];
+    }
+
+    currentWeek.push(normalized);
+
+    if (currentWeek.length === 7) {
+      weeks.push(currentWeek);
+      currentWeek = [];
+    }
+  }
+
+  if (currentWeek.length > 0) {
+    weeks.push(currentWeek);
+  }
+
+  return weeks;
+}
+
 /**
- * Transforma la respuesta del proxy de contribuciones preservando columnas (semanas)
- * y días para renderizar la grilla real de 7 filas × N columnas.
+ * Transforma respuestas de contribuciones tanto en formato semanal (deno.dev / GraphQL)
+ * como en formato plano (github-contributions-api.jogruber.de/v4).
  *
  * @param {Object} rawData
- * @param {number} [weeksToShow=12]
- * @returns {{
- *   weeks: Array<Array<{ date: string, count: number, level: number }>>,
- *   days: Array<{ date: string, count: number, level: number }>,
- *   total: number
- * }}
+ * @param {number} [weeksToShow=52]
  */
-export function transformContributions(rawData, weeksToShow = 12) {
-  const allWeeks = Array.isArray(rawData?.contributions)
+export function transformContributions(rawData, weeksToShow = 52) {
+  const rawContributions = Array.isArray(rawData?.contributions)
     ? rawData.contributions
     : [];
 
-  const recentWeeks = weeksToShow > 0 ? allWeeks.slice(-weeksToShow) : [];
+  let allWeeks = [];
+  if (rawContributions.length > 0) {
+    if (Array.isArray(rawContributions[0])) {
+      allWeeks = rawContributions.map((week) =>
+        Array.isArray(week) ? week.map(normalizeContributionDay) : []
+      );
+    } else {
+      allWeeks = groupDaysIntoWeeks(rawContributions);
+    }
+  }
 
-  const weeks = recentWeeks.map((week) =>
-    Array.isArray(week)
-      ? week.map((day) => ({
-          date: day.date,
-          count: day.contributionCount ?? 0,
-          level: LEVEL_MAP[day.contributionLevel] ?? 0,
-        }))
-      : []
-  );
-
+  const weeks = weeksToShow > 0 ? allWeeks.slice(-weeksToShow) : [];
   const days = weeks.flat();
+
+  const totalFromObject =
+    typeof rawData?.total?.lastYear === 'number'
+      ? rawData.total.lastYear
+      : undefined;
+
+  const total =
+    totalFromObject ??
+    rawData?.totalContributions ??
+    days.reduce((sum, day) => sum + day.count, 0);
 
   return {
     weeks,
     days,
-    total: rawData?.totalContributions ?? 0,
+    total,
   };
 }
