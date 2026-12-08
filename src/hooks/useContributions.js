@@ -1,119 +1,111 @@
-/**
- * useContributions — Custom Hook para obtener contribuciones reales de GitHub.
- *
- * Usa el proxy público deno.dev que scrapea el SVG de contribuciones de GitHub
- * y lo expone como JSON. No requiere token ni autenticación.
- *
- * La respuesta tiene esta estructura:
- * {
- *   contributions: Array<Array<{ contributionLevel: string, contributionCount: number, date: string }>>,
- *   totalContributions: number
- * }
- *
- * Donde contributions es un array de SEMANAS, cada semana tiene 7 días.
- * contributionLevel puede ser: "NONE", "FIRST_QUARTILE", "SECOND_QUARTILE",
- * "THIRD_QUARTILE", "FOURTH_QUARTILE".
- *
- * Implementa caché en localStorage con TTL de 1 hora para evitar requests
- * excesivos al proxy.
- *
- * @param {string} username - El nombre de usuario de GitHub
- * @param {number} [weeksToShow=8] - Cuántas semanas mostrar (7 días × weeksToShow = celdas)
- * @returns {{ days: Array, loading: boolean, error: string|null, total: number }}
- */
 import { useState, useEffect } from 'react';
+import { readCache, writeCache } from '../utils/cache';
+import { transformContributions } from '../utils/github';
 
-const CACHE_KEY = (username) => `contributions_cache_${username}`;
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hora
+const getCacheKey = (username) => `contributions_cache_v2_${username}`;
 
-const LEVEL_MAP = {
-  NONE: 0,
-  FIRST_QUARTILE: 1,
-  SECOND_QUARTILE: 2,
-  THIRD_QUARTILE: 3,
-  FOURTH_QUARTILE: 4,
-};
-
-function readCache(username) {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY(username));
-    if (!raw) return null;
-    const { timestamp, data } = JSON.parse(raw);
-    if (Date.now() - timestamp > CACHE_TTL_MS) return null;
-    return data;
-  } catch {
-    return null;
+function getInitialState(username, weeksToShow) {
+  if (!username) {
+    return { weeks: [], days: [], total: 0, loading: false, error: null };
   }
+  const cached = readCache(getCacheKey(username), CACHE_TTL_MS);
+  if (cached && Array.isArray(cached.contributions)) {
+    const transformed = transformContributions(cached, weeksToShow);
+    return { ...transformed, loading: false, error: null };
+  }
+  return { weeks: [], days: [], total: 0, loading: true, error: null };
 }
 
-function writeCache(username, data) {
-  try {
-    localStorage.setItem(
-      CACHE_KEY(username),
-      JSON.stringify({ timestamp: Date.now(), data })
-    );
-  } catch {
-    // localStorage puede estar deshabilitado — silencio intencional
+async function fetchJsonWithSignal(url, signal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
   }
+  return response.json();
 }
 
-export function useContributions(username, weeksToShow = 8) {
-  const [days, setDays] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [total, setTotal] = useState(0);
+/**
+ * Custom Hook para obtener contribuciones reales de GitHub.
+ *
+ * Orden de fuentes:
+ * 1. API pública jogruber.de/v4 (CORS habilitado, rápida)
+ * 2. Proxy deno.dev
+ * 3. Snapshot estático ./contributions.json generado en GitHub Actions
+ */
+export function useContributions(username, weeksToShow = 52) {
+  const [state, setState] = useState(() =>
+    getInitialState(username, weeksToShow)
+  );
 
   useEffect(() => {
-    if (!username) return;
+    const controller = new AbortController();
 
-    const fetchContributions = async () => {
-      setLoading(true);
-      setError(null);
+    const syncContributions = async () => {
+      await Promise.resolve();
+      if (controller.signal.aborted) return;
 
-      // Intentar cache primero
-      const cached = readCache(username);
-      if (cached) {
-        setDays(cached.days);
-        setTotal(cached.total);
-        setLoading(false);
+      if (!username) {
+        setState({ weeks: [], days: [], total: 0, loading: false, error: null });
         return;
       }
 
-      try {
-        const response = await fetch(
-          `https://github-contributions-api.deno.dev/${username}.json`
-        );
+      const cacheKey = getCacheKey(username);
+      const cached = readCache(cacheKey, CACHE_TTL_MS);
+      if (cached && Array.isArray(cached.contributions)) {
+        const transformed = transformContributions(cached, weeksToShow);
+        setState({ ...transformed, loading: false, error: null });
+        return;
+      }
 
-        if (!response.ok) {
-          throw new Error(`API respondió con status ${response.status}`);
+      setState((prev) => ({ ...prev, loading: true, error: null }));
+
+      const encodedUser = encodeURIComponent(username);
+      const sources = [
+        `https://github-contributions-api.jogruber.de/v4/${encodedUser}?y=last`,
+        `https://github-contributions-api.deno.dev/${encodedUser}.json`,
+        './contributions.json',
+      ];
+
+      let rawPayload = null;
+      let lastError = null;
+
+      for (const url of sources) {
+        try {
+          const data = await fetchJsonWithSignal(url, controller.signal);
+          if (Array.isArray(data?.contributions) && data.contributions.length > 0) {
+            rawPayload = data;
+            break;
+          }
+        } catch (err) {
+          if (err.name === 'AbortError' || controller.signal.aborted) {
+            return;
+          }
+          lastError = err;
         }
+      }
 
-        const data = await response.json();
+      if (controller.signal.aborted) return;
 
-        // contributions es Array<Array<Day>> — aplanamos y tomamos las últimas N semanas
-        const allWeeks = data.contributions ?? [];
-        const recentWeeks = allWeeks.slice(-weeksToShow);
-        const flatDays = recentWeeks
-          .flat()
-          .map((day) => ({
-            date: day.date,
-            count: day.contributionCount,
-            level: LEVEL_MAP[day.contributionLevel] ?? 0,
-          }));
-
-        const result = { days: flatDays, total: data.totalContributions ?? 0 };
-        writeCache(username, result);
-        setDays(result.days);
-        setTotal(result.total);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
+      if (rawPayload) {
+        writeCache(cacheKey, rawPayload);
+        const transformed = transformContributions(rawPayload, weeksToShow);
+        setState({ ...transformed, loading: false, error: null });
+      } else {
+        setState((prev) => ({
+          ...prev,
+          loading: false,
+          error: lastError?.message || 'Error al obtener contribuciones.',
+        }));
       }
     };
 
-    fetchContributions();
+    syncContributions();
+
+    return () => {
+      controller.abort();
+    };
   }, [username, weeksToShow]);
 
-  return { days, loading, error, total };
+  return state;
 }

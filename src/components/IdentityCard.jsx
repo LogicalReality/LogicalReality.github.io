@@ -1,57 +1,114 @@
+import { useState } from 'react';
+import { ArrowUpRight, Mail } from 'lucide-react';
+import { PROFILE, SOCIAL_LINKS } from '../config';
+import { GitHubIcon, XIcon } from './BrandIcons';
+
 /**
- * IdentityCard — Sidebar con foto de perfil y datos personales.
- *
- * Recibe `age` como prop (calculada por useAge en App).
- * Este componente no sabe CÓMO se calculó la edad, solo la muestra.
- * Eso es el principio de "tell, don't ask" — le decís al componente
- * qué mostrar, no le pedís que lo calcule él mismo.
- *
- * @param {{ age: number, accentColor: string }} props
+ * IdentityCard — Tarjeta principal de perfil, bio y datos clave.
  */
-export function IdentityCard({ age, accentColor }) {
+export function IdentityCard({
+  age,
+  projectCount,
+  bio,
+  locale,
+  t,
+  accentColor,
+}) {
+  const [avatarError, setAvatarError] = useState(false);
+
+  const metadata = [
+    { label: t.hero.labels.location, value: PROFILE.shortLocation },
+    { label: t.hero.labels.age, value: `${age} ${t.hero.yearsUnit}` },
+    { label: t.hero.labels.focus, value: PROFILE.focus[locale] },
+    { label: t.hero.labels.repos, value: String(projectCount) },
+  ];
+
   return (
-    <div className="space-y-6 flex flex-col items-center md:items-start">
-      {/* Foto de Perfil con Efecto Fallout/CRT */}
-      <div
-        className="glass-panel p-1 inline-block transition-all duration-500 shadow-[0_0_30px_rgba(0,255,145,0.4)] hover:shadow-[0_0_50px_rgba(0,255,145,0.6)] animate-float"
-        style={{ borderColor: accentColor }}
-      >
-        <div className="w-48 h-48 bg-zinc-900 flex items-center justify-center relative overflow-hidden group">
-          <img
-            src="https://github.com/LogicalReality.png"
-            alt="LogicalReality GitHub Avatar"
-            className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-all duration-500 scale-105 group-hover:scale-100"
-          />
+    <section
+      aria-label={PROFILE.name}
+      className="surface-card rounded-xl p-6 h-full flex flex-col justify-between gap-6"
+    >
+      <div>
+        <div className="flex items-center gap-4">
+          {avatarError ? (
+            <div
+              className="w-16 h-16 rounded-xl ring-1 ring-white/10 shrink-0 bg-zinc-900 flex items-center justify-center font-mono text-lg font-semibold"
+              style={{ color: accentColor }}
+              aria-hidden="true"
+            >
+              LR
+            </div>
+          ) : (
+            <img
+              src={PROFILE.avatarUrl}
+              alt={`${PROFILE.name} (@${PROFILE.username})`}
+              onError={() => setAvatarError(true)}
+              className="w-16 h-16 rounded-xl object-cover ring-1 ring-white/10 shrink-0 bg-zinc-900"
+            />
+          )}
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100">
+              {PROFILE.name}
+            </h1>
+            <p className="font-mono text-xs mt-1" style={{ color: accentColor }}>
+              @{PROFILE.username}
+            </p>
+            <p className="font-mono text-xs text-zinc-400 mt-0.5">
+              {PROFILE.role[locale]}
+            </p>
+          </div>
+        </div>
 
-          {/* Barra horizontal descendente (Efecto Fallout/CRT) */}
-          <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-transparent via-[#00FF9144] to-transparent bg-[size:100%_32px] bg-no-repeat pointer-events-none animate-crt-roll opacity-40" />
+        <p className="mt-5 text-sm leading-relaxed text-zinc-300">
+          {bio || PROFILE.bio[locale]}
+        </p>
+      </div>
 
-          {/* Overlay de escaneo estático */}
-          <div className="absolute inset-0 pointer-events-none opacity-30 bg-[linear-gradient(rgba(0,255,145,0.1)_1px,transparent_1px)] bg-[size:100%_4px]" />
+      <div className="space-y-5">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 pt-4 border-t border-white/[0.06]">
+          {metadata.map((item) => (
+            <div key={item.label} className="min-w-0">
+              <dt className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                {item.label}
+              </dt>
+              <dd className="text-sm font-medium text-zinc-200 mt-0.5 leading-snug">
+                {item.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
 
-          {/* Brillo en los bordes al hacer hover */}
-          <div className="absolute inset-0 pointer-events-none border-4 border-transparent group-hover:border-[#00FF9122] transition-all" />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href={SOCIAL_LINKS.github.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium bg-zinc-100 text-zinc-950 hover:bg-white transition-colors"
+          >
+            <GitHubIcon className="w-3.5 h-3.5" />
+            <span>{t.hero.actions.github}</span>
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
+
+          <a
+            href={SOCIAL_LINKS.x.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium border border-white/10 text-zinc-200 hover:bg-white/[0.05] transition-colors"
+          >
+            <XIcon className="w-3.5 h-3.5" />
+            <span>{t.hero.actions.x}</span>
+          </a>
+
+          <a
+            href="#contact"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium border border-white/10 text-zinc-200 hover:bg-white/[0.05] transition-colors"
+          >
+            <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{t.hero.actions.contact}</span>
+          </a>
         </div>
       </div>
-
-      {/* Datos personales */}
-      <div
-        className="glass-panel space-y-2 p-4 rounded neon-glow"
-        style={{ borderColor: `${accentColor}33` }}
-      >
-        <h2 className="text-xl text-white underline underline-offset-8 mb-4 tracking-widest text-center md:text-left">
-          IDENTIDAD
-        </h2>
-        <p className="text-sm uppercase tracking-tighter">
-          USER: <span style={{ color: '#fff' }}>LogicalReality</span>
-        </p>
-        <p className="text-sm uppercase tracking-tighter">
-          LOC: <span style={{ color: '#fff' }}>Barcelona, VZLA</span>
-        </p>
-        <p className="text-sm uppercase tracking-tighter">
-          LVL: <span style={{ color: '#fff' }}>{age} | Code &amp; PC Lover</span>
-        </p>
-      </div>
-    </div>
+    </section>
   );
 }
