@@ -32,11 +32,20 @@ const App = () => {
     100
   );
   const [pulseSignal, setPulseSignal] = useState(0);
+  const [terminalOpen, setTerminalOpen] = useState(false);
 
   const curatedBio = PROFILE.bio[locale];
 
   const triggerPulse = useCallback(() => {
     setPulseSignal((prev) => prev + 1);
+  }, []);
+
+  const openTerminal = useCallback(() => {
+    setTerminalOpen(true);
+  }, []);
+
+  const closeTerminal = useCallback(() => {
+    setTerminalOpen(false);
   }, []);
 
   const visibleProjectCount = useMemo(
@@ -83,37 +92,35 @@ const App = () => {
         themeId={themeId}
         themes={themes}
         onSelectTheme={setThemeId}
+        onOpenTerminal={openTerminal}
         accentColor={theme.hex}
         pulseSignal={pulseSignal}
         t={t}
       />
 
       <main className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 md:py-12 space-y-12 md:space-y-16 flex-1">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch animate-fade-up">
-          <div className="lg:col-span-5 flex flex-col min-h-0">
-            <IdentityCard
-              projectCount={visibleProjectCount}
-              bio={curatedBio}
-              locale={locale}
-              t={t}
-              accentColor={theme.hex}
-            />
-          </div>
-
-          <div className="lg:col-span-7 lg:relative">
-            <div className="lg:absolute lg:inset-0">
-              <TerminalWindow
-                history={history}
-                command={command}
-                onCommandChange={setCommand}
-                onKeyDown={handleKeyDown}
-                onQuickCommand={executeCommand}
-                accentColor={theme.hex}
-                t={t}
-              />
-            </div>
-          </div>
+        <div className="animate-fade-up">
+          <IdentityCard
+            projectCount={visibleProjectCount}
+            bio={curatedBio}
+            locale={locale}
+            onOpenTerminal={openTerminal}
+            t={t}
+            accentColor={theme.hex}
+          />
         </div>
+
+        <TerminalWindow
+          isOpen={terminalOpen}
+          onClose={closeTerminal}
+          history={history}
+          command={command}
+          onCommandChange={setCommand}
+          onKeyDown={handleKeyDown}
+          onQuickCommand={executeCommand}
+          accentColor={theme.hex}
+          t={t}
+        />
 
         <div className="animate-fade-up" style={{ animationDelay: '40ms' }}>
           <SpecialtiesSection t={t} accentColor={theme.hex} />

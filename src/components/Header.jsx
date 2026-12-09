@@ -15,6 +15,7 @@ export function Header({
   themeId,
   themes,
   onSelectTheme,
+  onOpenTerminal,
   accentColor,
   pulseSignal = 0,
   t,
@@ -73,7 +74,6 @@ export function Header({
   }, [runScramble, pulseSignal]);
 
   const navItems = [
-    { href: '#terminal', label: t.nav.terminal },
     { href: '#specialties', label: t.nav.specialties },
     { href: '#projects', label: t.nav.projects },
     { href: '#activity', label: t.nav.activity },
@@ -112,6 +112,18 @@ export function Header({
               {item.label}
             </a>
           ))}
+          {onOpenTerminal && (
+            <button
+              type="button"
+              onClick={onOpenTerminal}
+              className="font-mono text-xs px-2.5 py-1 rounded-md border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] text-zinc-300 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span style={{ color: accentColor }} aria-hidden="true">
+                &gt;_
+              </span>{' '}
+              {t.nav.terminal}
+            </button>
+          )}
         </nav>
 
         <div className="flex items-center gap-3">
@@ -213,6 +225,18 @@ export function Header({
             {item.label}
           </a>
         ))}
+        {onOpenTerminal && (
+          <button
+            type="button"
+            onClick={onOpenTerminal}
+            className="hover:text-zinc-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span style={{ color: accentColor }} aria-hidden="true">
+              &gt;_
+            </span>{' '}
+            {t.nav.terminal}
+          </button>
+        )}
       </nav>
     </header>
   );

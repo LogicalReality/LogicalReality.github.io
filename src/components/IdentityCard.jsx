@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { ArrowUpRight, Mail } from 'lucide-react';
+import { ArrowUpRight, Mail, Terminal } from 'lucide-react';
 import { PROFILE, SOCIAL_LINKS } from '../config';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons';
 
 /**
- * IdentityCard — Tarjeta principal de perfil, bio y datos clave.
+ * IdentityCard — Tarjeta principal horizontal de perfil, bio, datos clave y acciones.
  */
 export function IdentityCard({
   projectCount,
   bio,
   locale,
+  onOpenTerminal,
   t,
   accentColor,
 }) {
@@ -25,13 +26,13 @@ export function IdentityCard({
   return (
     <section
       aria-label={PROFILE.name}
-      className="surface-card rounded-xl p-6 h-full flex flex-col justify-between gap-6"
+      className="surface-card rounded-xl p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-8"
     >
-      <div>
+      <div className="flex-1 min-w-0">
         <div className="flex items-center gap-4">
           {avatarError ? (
             <div
-              className="w-16 h-16 rounded-xl ring-1 ring-white/10 shrink-0 bg-zinc-900 flex items-center justify-center font-mono text-lg font-semibold"
+              className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-xl ring-1 ring-white/10 shrink-0 bg-zinc-900 flex items-center justify-center font-mono text-lg font-semibold"
               style={{ color: accentColor }}
               aria-hidden="true"
             >
@@ -42,7 +43,7 @@ export function IdentityCard({
               src={PROFILE.avatarUrl}
               alt={`${PROFILE.name} (@${PROFILE.username})`}
               onError={() => setAvatarError(true)}
-              className="w-16 h-16 rounded-xl object-cover ring-1 ring-white/10 shrink-0 bg-zinc-900"
+              className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-xl object-cover ring-1 ring-white/10 shrink-0 bg-zinc-900"
             />
           )}
           <div className="min-w-0">
@@ -58,13 +59,13 @@ export function IdentityCard({
           </div>
         </div>
 
-        <p className="mt-5 text-sm leading-relaxed text-zinc-300">
+        <p className="mt-4 text-sm leading-relaxed text-zinc-300 max-w-2xl">
           {bio || PROFILE.bio[locale]}
         </p>
       </div>
 
-      <div className="space-y-5">
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 pt-4 border-t border-white/[0.06]">
+      <div className="lg:w-[380px] shrink-0 space-y-5 pt-4 border-t border-white/[0.06] lg:pt-0 lg:border-t-0 lg:border-l lg:pl-7">
+        <dl className="grid grid-cols-2 gap-x-5 gap-y-3">
           {metadata.map((item) => (
             <div key={item.label} className="min-w-0">
               <dt className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
@@ -77,12 +78,12 @@ export function IdentityCard({
           ))}
         </dl>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <a
             href={SOCIAL_LINKS.github.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium bg-zinc-100 text-zinc-950 hover:bg-white transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-zinc-100 text-zinc-950 hover:bg-white transition-colors"
           >
             <GitHubIcon className="w-3.5 h-3.5" />
             <span>{t.hero.actions.github}</span>
@@ -94,7 +95,7 @@ export function IdentityCard({
               href={SOCIAL_LINKS.linkedin.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium border border-white/10 text-zinc-200 hover:bg-white/[0.05] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-white/10 text-zinc-200 hover:bg-white/[0.05] transition-colors"
             >
               <LinkedInIcon className="w-3.5 h-3.5" />
               <span>{t.hero.actions.linkedin}</span>
@@ -104,11 +105,27 @@ export function IdentityCard({
 
           <a
             href="#contact"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium border border-white/10 text-zinc-200 hover:bg-white/[0.05] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-white/10 text-zinc-200 hover:bg-white/[0.05] transition-colors"
           >
             <Mail className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t.hero.actions.contact}</span>
           </a>
+
+          {onOpenTerminal && (
+            <button
+              id="open-terminal-btn"
+              type="button"
+              onClick={onOpenTerminal}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg font-mono text-xs border border-white/10 bg-white/[0.03] text-zinc-200 hover:bg-white/[0.07] transition-colors cursor-pointer"
+            >
+              <Terminal
+                className="w-3.5 h-3.5"
+                style={{ color: accentColor }}
+                aria-hidden="true"
+              />
+              <span>{t.hero.actions.terminal}</span>
+            </button>
+          )}
         </div>
       </div>
     </section>
