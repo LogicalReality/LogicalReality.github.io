@@ -134,7 +134,7 @@ export const ContactSection = memo(function ContactSection({ t, accentColor }) {
                     </div>
                   </a>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-2.5 shrink-0">
                     <button
                       id="copy-handle-btn"
                       type="button"
@@ -149,16 +149,16 @@ export const ContactSection = memo(function ContactSection({ t, accentColor }) {
                           ? t.contact.copiedHandle
                           : `${t.contact.copyHandle} ${copyTarget}`
                       }
-                      className="p-1.5 rounded-md border border-white/10 bg-white/[0.04] hover:bg-white/[0.1] text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
+                      className="p-0.5 text-zinc-500 hover:text-zinc-100 transition-colors cursor-pointer"
                     >
                       {copied ? (
                         <Check
-                          className="w-3.5 h-3.5"
+                          className="w-4 h-4"
                           style={{ color: accentColor }}
                           aria-hidden="true"
                         />
                       ) : (
-                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                        <Copy className="w-4 h-4" aria-hidden="true" />
                       )}
                     </button>
 
