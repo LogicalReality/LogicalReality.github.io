@@ -99,37 +99,81 @@ export const ContactSection = memo(function ContactSection({ t, accentColor }) {
       </div>
 
       <div className="surface-card rounded-xl p-6 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <p className="text-sm text-zinc-300 max-w-xl leading-relaxed">
-            {t.contact.description}
-          </p>
-
-          <button
-            id="copy-handle-btn"
-            type="button"
-            onClick={handleCopy}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg font-mono text-xs border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 transition-colors cursor-pointer self-start md:self-auto shrink-0"
-          >
-            {copied ? (
-              <Check
-                className="w-3.5 h-3.5"
-                style={{ color: accentColor }}
-                aria-hidden="true"
-              />
-            ) : (
-              <Copy className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
-            )}
-            <span>
-              {copied
-                ? t.contact.copiedHandle
-                : `${t.contact.copyHandle} ${copyTarget}`}
-            </span>
-          </button>
-        </div>
+        <p className="text-sm text-zinc-300 max-w-2xl leading-relaxed">
+          {t.contact.description}
+        </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-white/[0.06]">
           {channels.map((channel) => {
+            const isEmail = channel.id === 'email';
             const isExternal = !channel.url.startsWith('mailto:');
+
+            if (isEmail) {
+              return (
+                <div
+                  key={channel.id}
+                  className="group surface-card-interactive flex items-center justify-between gap-3 p-3.5 rounded-lg border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.05]"
+                >
+                  <a
+                    href={channel.url}
+                    className="flex items-center gap-3 min-w-0 flex-1"
+                  >
+                    <span className="text-zinc-400 group-hover:text-zinc-100 transition-colors shrink-0">
+                      {channel.icon}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-zinc-100 truncate">
+                        {channel.label}{' '}
+                        <span className="font-mono text-xs text-zinc-400 font-normal">
+                          {channel.value}
+                        </span>
+                      </p>
+                      <p className="text-xs text-zinc-500 truncate">
+                        {channel.hint}
+                      </p>
+                    </div>
+                  </a>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      id="copy-handle-btn"
+                      type="button"
+                      onClick={handleCopy}
+                      title={
+                        copied
+                          ? t.contact.copiedHandle
+                          : `${t.contact.copyHandle} ${copyTarget}`
+                      }
+                      aria-label={
+                        copied
+                          ? t.contact.copiedHandle
+                          : `${t.contact.copyHandle} ${copyTarget}`
+                      }
+                      className="p-1.5 rounded-md border border-white/10 bg-white/[0.04] hover:bg-white/[0.1] text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
+                    >
+                      {copied ? (
+                        <Check
+                          className="w-3.5 h-3.5"
+                          style={{ color: accentColor }}
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                    </button>
+
+                    <a
+                      href={channel.url}
+                      aria-label={channel.label}
+                      className="text-zinc-500 group-hover:text-zinc-200 transition-colors"
+                    >
+                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+              );
+            }
+
             return (
               <a
                 key={channel.id}
