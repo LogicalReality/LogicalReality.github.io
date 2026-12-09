@@ -180,14 +180,20 @@ export function TerminalWindow({
                 style={{ transform: `translateX(-${scrollLeft}px)` }}
               >
                 <span className="text-transparent">{textBeforeCaret}</span>
-                <span
-                  className={`inline-block w-1.5 h-3.5 rounded-[1px] shrink-0 ${
-                    isFocused ? 'animate-blink' : 'opacity-70'
-                  } ${safeCaret < command.length ? 'opacity-80' : ''}`}
-                  style={{ backgroundColor: accentColor }}
-                />
+                {isFocused && (
+                  <span
+                    className={`inline-block w-1.5 h-3.5 rounded-[1px] shrink-0 animate-blink ${
+                      safeCaret < command.length ? 'opacity-80' : ''
+                    }`}
+                    style={{ backgroundColor: accentColor }}
+                  />
+                )}
                 {!command && (
-                  <span className="ml-2 text-zinc-600 select-none">
+                  <span
+                    className={`${
+                      isFocused ? 'ml-2' : ''
+                    } text-zinc-600 select-none`}
+                  >
                     {t.terminal.placeholder}
                   </span>
                 )}
