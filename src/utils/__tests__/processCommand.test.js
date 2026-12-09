@@ -9,7 +9,10 @@ describe('processCommand', () => {
       lang: 'Python',
       stars: 2,
       desc: 'Manga pipeline',
+      url: 'https://github.com/LogicalReality/md2kindle',
+      homepage: 'https://md2kindle-dashboard.pages.dev/',
       topics: ['manga'],
+      isFork: false,
     },
     {
       id: 2,
@@ -17,7 +20,9 @@ describe('processCommand', () => {
       lang: 'JavaScript',
       stars: 1,
       desc: 'Portfolio',
+      url: 'https://github.com/LogicalReality/LogicalReality.github.io',
       topics: ['react'],
+      isFork: false,
     },
     {
       id: 3,
@@ -26,11 +31,20 @@ describe('processCommand', () => {
       stars: 0,
       desc: 'Profile README',
       topics: [],
+      isFork: false,
+    },
+    {
+      id: 4,
+      name: 'some-fork',
+      lang: 'Python',
+      stars: 10,
+      desc: 'Forked repo',
+      topics: [],
+      isFork: true,
     },
   ];
 
   const context = {
-    age: 30,
     projectCount: 2,
     lang: 'es',
     themeId: 'emerald',
@@ -41,7 +55,9 @@ describe('processCommand', () => {
     it('retorna la lista de comandos en español e inglés', () => {
       const es = processCommand('help', context);
       expect(es.response).toContain('about');
+      expect(es.response).toContain('specialties');
       expect(es.response).toContain('neofetch');
+      expect(es.response).toContain('linkedin');
       expect(es.response).toContain('skills');
       expect(es.response).toContain('theme');
       expect(es.response).toContain('lang');
@@ -51,29 +67,44 @@ describe('processCommand', () => {
       const en = processCommand('help', { ...context, lang: 'en' });
       expect(en.response).toContain('Available commands:');
       expect(en.response).toContain('neofetch');
+      expect(en.response).toContain('specialties');
     });
   });
 
   describe('comando: about', () => {
-    it('incluye nombre, username, edad y bio según idioma', () => {
+    it('incluye nombre completo, rol, ubicación y modalidad según idioma', () => {
       const es = processCommand('about', context);
-      expect(es.response).toContain('Carlos');
+      expect(es.response).toContain('Carlos Chacón');
       expect(es.response).toContain('LogicalReality');
-      expect(es.response).toContain('30');
+      expect(es.response).toContain('Backend & Automation Engineer');
+      expect(es.response).toContain('Remoto · Freelance');
       expect(es.action).toBeNull();
 
       const en = processCommand('about', { ...context, lang: 'en' });
-      expect(en.response).toContain('User: Carlos (@LogicalReality)');
-      expect(en.response).toContain('Age: 30');
+      expect(en.response).toContain('Carlos Chacón (@LogicalReality)');
+      expect(en.response).toContain('Remote · Freelance');
+    });
+  });
+
+  describe('comando: specialties', () => {
+    it('lista las especialidades técnicas en ambos idiomas', () => {
+      const es = processCommand('specialties', context);
+      expect(es.response).toContain('Automatización y Pipelines en Python');
+      expect(es.response).toContain('Cloudflare Workers');
+
+      const en = processCommand('specialties', { ...context, lang: 'en' });
+      expect(en.response).toContain('Python Automation & Pipelines');
+      expect(en.response).toContain('REST APIs');
     });
   });
 
   describe('comando: neofetch', () => {
-    it('retorna resumen del sistema con stack, tema e idioma', () => {
+    it('retorna resumen del perfil con rol, stack, tema e idioma', () => {
       const result = processCommand('neofetch', context);
 
-      expect(result.response).toContain('LogicalReality OS');
-      expect(result.response).toContain('React 19');
+      expect(result.response).toContain('Carlos Chacón (@LogicalReality)');
+      expect(result.response).toContain('Backend & Automation Engineer');
+      expect(result.response).toContain('Cloudflare Workers');
       expect(result.response).toContain('Emerald');
       expect(result.response).toContain('ES');
       expect(result.response).toContain('2');
@@ -84,27 +115,33 @@ describe('processCommand', () => {
   describe('comando: skills', () => {
     it('lista categorías de habilidades en ambos idiomas', () => {
       const es = processCommand('skills', context);
-      expect(es.response).toContain('Lenguajes');
+      expect(es.response).toContain('Lenguajes & Datos');
       expect(es.response).toContain('Python');
-      expect(es.response).toContain('React 19');
+      expect(es.response).toContain('Cloudflare Workers');
 
       const en = processCommand('skills', { ...context, lang: 'en' });
-      expect(en.response).toContain('Languages');
-      expect(en.response).toContain('Automation & Cloud');
+      expect(en.response).toContain('Languages & Data');
+      expect(en.response).toContain('Automation & Bots');
     });
   });
 
   describe('comando: projects', () => {
-    it('muestra repos visibles excluyendo el repo especial de perfil y filtra por lenguaje', () => {
+    it('excluye el repo de perfil y forks, filtra por lenguaje y muestra detalle por nombre', () => {
       const all = processCommand('projects', context);
       expect(all.response).toContain('2');
       expect(all.response).toContain('/md2kindle');
       expect(all.response).not.toContain('/LogicalReality (');
+      expect(all.response).not.toContain('some-fork');
 
       const py = processCommand('projects python', context);
       expect(py.response).toContain('1');
       expect(py.response).toContain('/md2kindle');
       expect(py.response).not.toContain('LogicalReality.github.io');
+
+      const detail = processCommand('projects md2kindle', context);
+      expect(detail.response).toContain('/md2kindle (Python)');
+      expect(detail.response).toContain('https://github.com/LogicalReality/md2kindle');
+      expect(detail.response).toContain('https://md2kindle-dashboard.pages.dev/');
 
       const missing = processCommand('projects rust', { ...context, lang: 'en' });
       expect(missing.response).toContain('No repositories found');
@@ -151,10 +188,10 @@ describe('processCommand', () => {
     });
   });
 
-  describe('comandos: contact, github, clear, noop, unknown', () => {
-    it('procesa contact, github, clear, vacío y desconocido correctamente', () => {
+  describe('comandos: contact, github, linkedin, cv, clear, noop, unknown', () => {
+    it('procesa contact, github, linkedin/cv, clear, vacío y desconocido correctamente', () => {
       const contactRes = processCommand('contact', context).response;
-      expect(contactRes).toContain('@carloschacnv');
+      expect(contactRes).toContain('x.com/carloschacnv');
       expect(contactRes).toContain('carlos26ch@gmail.com');
       expect(contactRes).toContain('https://www.linkedin.com/in/carlos-chacon-ops/');
 
@@ -162,9 +199,15 @@ describe('processCommand', () => {
       expect(gh.response).toContain('github.com/LogicalReality');
       expect(gh.action).toBe('openGitHub');
 
-      const li = processCommand('whoareyou', context);
+      const li = processCommand('linkedin', context);
       expect(li.response).toContain('https://www.linkedin.com/in/carlos-chacon-ops/');
       expect(li.action).toBe('openLinkedIn');
+
+      const cv = processCommand('cv', context);
+      expect(cv.action).toBe('openLinkedIn');
+
+      const who = processCommand('whoareyou', context);
+      expect(who.action).toBe('openLinkedIn');
 
       expect(processCommand('clear', context)).toEqual({
         response: null,
@@ -211,9 +254,9 @@ describe('autocompleteCommand', () => {
       completed: 'projects',
       suggestions: ['projects'],
     });
-    expect(autocompleteCommand('who')).toEqual({
-      completed: 'whoareyou',
-      suggestions: ['whoareyou'],
+    expect(autocompleteCommand('lin')).toEqual({
+      completed: 'linkedin',
+      suggestions: ['linkedin'],
     });
   });
 
@@ -230,7 +273,7 @@ describe('autocompleteCommand', () => {
     });
 
     const themeAll = autocompleteCommand('theme ');
-    expect(themeAll.suggestions).toEqual(['emerald', 'cyan', 'amber', 'ice']);
+    expect(themeAll.suggestions).toEqual(['emerald', 'cyan', 'amber']);
 
     expect(autocompleteCommand('lang ')).toEqual({
       completed: 'lang e',

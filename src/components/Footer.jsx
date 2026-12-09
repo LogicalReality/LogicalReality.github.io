@@ -10,15 +10,28 @@ export function Footer({ t }) {
     <footer className="w-full border-t border-white/[0.06] mt-12">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-xs text-zinc-500">
         <p>
-          © {year} {PROFILE.username} · {t.footer.builtWith}
+          © {year} {PROFILE.name} (@{PROFILE.username})
         </p>
 
-        <a
-          href="#top"
-          className="text-zinc-400 hover:text-zinc-100 transition-colors"
-        >
-          {t.footer.backToTop} ↑
-        </a>
+        <div className="flex items-center gap-4">
+          <a
+            href={`${PROFILE.githubUrl}/LogicalReality.github.io`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-zinc-400 hover:text-zinc-100 transition-colors"
+          >
+            {t.footer.sourceCode}
+          </a>
+          <span className="text-zinc-700" aria-hidden="true">
+            ·
+          </span>
+          <a
+            href="#top"
+            className="text-zinc-400 hover:text-zinc-100 transition-colors"
+          >
+            {t.footer.backToTop} ↑
+          </a>
+        </div>
       </div>
     </footer>
   );

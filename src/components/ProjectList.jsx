@@ -26,6 +26,7 @@ export const ProjectList = memo(function ProjectList({
   loading,
   error,
   onRetry,
+  locale = 'es',
   t,
   accentColor,
 }) {
@@ -35,7 +36,7 @@ export const ProjectList = memo(function ProjectList({
   const [currentPage, setCurrentPage] = useState(1);
 
   const availableLanguages = useMemo(
-    () => getAvailableLanguages(projects, HIDDEN_REPOS),
+    () => getAvailableLanguages(projects, HIDDEN_REPOS, { excludeForks: true }),
     [projects]
   );
 
@@ -44,6 +45,7 @@ export const ProjectList = memo(function ProjectList({
       filterAndSortProjects(projects, {
         featuredNames: FEATURED_REPOS,
         excludeNames: HIDDEN_REPOS,
+        excludeForks: true,
       }),
     [projects]
   );
@@ -56,6 +58,7 @@ export const ProjectList = memo(function ProjectList({
         query: searchQuery,
         featuredNames: FEATURED_REPOS,
         excludeNames: HIDDEN_REPOS,
+        excludeForks: true,
       }),
     [projects, selectedLang, featuredOnly, searchQuery]
   );
@@ -355,6 +358,7 @@ export const ProjectList = memo(function ProjectList({
                   key={project.id ?? project.name}
                   project={project}
                   isFeatured
+                  locale={locale}
                   t={t}
                   accentColor={accentColor}
                 />
@@ -373,6 +377,7 @@ export const ProjectList = memo(function ProjectList({
                     key={project.id ?? project.name}
                     project={project}
                     isFeatured={false}
+                    locale={locale}
                     t={t}
                     accentColor={accentColor}
                   />
@@ -390,6 +395,7 @@ export const ProjectList = memo(function ProjectList({
                 key={project.id ?? project.name}
                 project={project}
                 isFeatured={featuredSet.has(project.name.toLowerCase())}
+                locale={locale}
                 t={t}
                 accentColor={accentColor}
               />

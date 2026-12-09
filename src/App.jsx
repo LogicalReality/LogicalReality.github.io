@@ -6,7 +6,6 @@ import {
   HIDDEN_REPOS,
 } from './config';
 import { useAge } from './hooks/useAge';
-import { useGitHubProfile } from './hooks/useGitHubProfile';
 import { useGitHubRepos } from './hooks/useGitHubRepos';
 import { useTerminal } from './hooks/useTerminal';
 import { useLocale } from './hooks/useLocale';
@@ -15,6 +14,7 @@ import { filterAndSortProjects } from './utils/projects';
 import { Header } from './components/Header';
 import { IdentityCard } from './components/IdentityCard';
 import { TerminalWindow } from './components/TerminalWindow';
+import { SpecialtiesSection } from './components/SpecialtiesSection';
 import { SkillsSection } from './components/SkillsSection';
 import { ProjectList } from './components/ProjectList';
 import { ContributionGraph } from './components/ContributionGraph';
@@ -28,14 +28,13 @@ const App = () => {
   const { locale, setLocale, toggleLocale, t } = useLocale();
   const { themeId, theme, themes, setThemeId } = useTheme();
   const age = useAge(PROFILE.birthDate);
-  const { profile: githubProfile } = useGitHubProfile(GITHUB_USERNAME);
   const { repos: projects, loading, error, refetch } = useGitHubRepos(
     GITHUB_USERNAME,
     100
   );
   const [pulseSignal, setPulseSignal] = useState(0);
 
-  const dynamicBio = githubProfile?.bio || PROFILE.bio[locale];
+  const curatedBio = PROFILE.bio[locale];
 
   const triggerPulse = useCallback(() => {
     setPulseSignal((prev) => prev + 1);
@@ -46,6 +45,7 @@ const App = () => {
       filterAndSortProjects(projects, {
         featuredNames: FEATURED_REPOS,
         excludeNames: HIDDEN_REPOS,
+        excludeForks: true,
       }).length,
     [projects]
   );
@@ -54,7 +54,7 @@ const App = () => {
     useTerminal({
       age,
       projectCount: visibleProjectCount,
-      bio: dynamicBio,
+      bio: curatedBio,
       locale,
       themeId,
       repos: projects,
@@ -93,9 +93,8 @@ const App = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch animate-fade-up">
           <div className="lg:col-span-5 flex flex-col min-h-0">
             <IdentityCard
-              age={age}
               projectCount={visibleProjectCount}
-              bio={dynamicBio}
+              bio={curatedBio}
               locale={locale}
               t={t}
               accentColor={theme.hex}
@@ -117,7 +116,11 @@ const App = () => {
           </div>
         </div>
 
-        <div className="animate-fade-up" style={{ animationDelay: '60ms' }}>
+        <div className="animate-fade-up" style={{ animationDelay: '40ms' }}>
+          <SpecialtiesSection t={t} accentColor={theme.hex} />
+        </div>
+
+        <div className="animate-fade-up" style={{ animationDelay: '80ms' }}>
           <SkillsSection t={t} accentColor={theme.hex} />
         </div>
 
@@ -127,6 +130,7 @@ const App = () => {
             loading={loading}
             error={error}
             onRetry={refetch}
+            locale={locale}
             t={t}
             accentColor={theme.hex}
           />

@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { ArrowUpRight, Mail } from 'lucide-react';
 import { PROFILE, SOCIAL_LINKS } from '../config';
-import { GitHubIcon, XIcon } from './BrandIcons';
+import { GitHubIcon, LinkedInIcon } from './BrandIcons';
 
 /**
  * IdentityCard — Tarjeta principal de perfil, bio y datos clave.
  */
 export function IdentityCard({
-  age,
   projectCount,
   bio,
   locale,
@@ -18,7 +17,7 @@ export function IdentityCard({
 
   const metadata = [
     { label: t.hero.labels.location, value: PROFILE.shortLocation },
-    { label: t.hero.labels.age, value: `${age} ${t.hero.yearsUnit}` },
+    { label: t.hero.labels.availability, value: PROFILE.availability[locale] },
     { label: t.hero.labels.focus, value: PROFILE.focus[locale] },
     { label: t.hero.labels.repos, value: String(projectCount) },
   ];
@@ -90,15 +89,18 @@ export function IdentityCard({
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </a>
 
-          <a
-            href={SOCIAL_LINKS.x.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium border border-white/10 text-zinc-200 hover:bg-white/[0.05] transition-colors"
-          >
-            <XIcon className="w-3.5 h-3.5" />
-            <span>{t.hero.actions.x}</span>
-          </a>
+          {SOCIAL_LINKS.linkedin && (
+            <a
+              href={SOCIAL_LINKS.linkedin.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium border border-white/10 text-zinc-200 hover:bg-white/[0.05] transition-colors"
+            >
+              <LinkedInIcon className="w-3.5 h-3.5" />
+              <span>{t.hero.actions.linkedin}</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
+            </a>
+          )}
 
           <a
             href="#contact"

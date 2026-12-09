@@ -2,6 +2,8 @@ import {
   PROFILE,
   SOCIAL_LINKS,
   SKILLS,
+  SPECIALTIES,
+  CURATED_PROJECTS,
   FEATURED_REPOS,
   HIDDEN_REPOS,
   THEMES,
@@ -12,15 +14,17 @@ import { filterAndSortProjects } from './projects';
 export const AVAILABLE_COMMANDS = [
   'help',
   'about',
-  'whoareyou',
-  'neofetch',
+  'specialties',
   'skills',
   'projects',
+  'neofetch',
+  'linkedin',
   'contact',
   'theme',
   'lang',
-  'surprise',
   'github',
+  'whoareyou',
+  'surprise',
   'clear',
 ];
 
@@ -195,7 +199,6 @@ export function autocompleteCommand(input) {
  */
 export function processCommand(cmd, context = {}) {
   const {
-    age = 0,
     projectCount = 0,
     bio = '',
     lang = 'es',
@@ -220,6 +223,7 @@ export function processCommand(cmd, context = {}) {
   const visibleRepos = filterAndSortProjects(repos, {
     featuredNames: FEATURED_REPOS,
     excludeNames: HIDDEN_REPOS,
+    excludeForks: true,
   });
   const totalProjects = repos.length > 0 ? visibleRepos.length : projectCount;
   const resolvedBio = bio || PROFILE.bio[locale];
@@ -230,43 +234,46 @@ export function processCommand(cmd, context = {}) {
         response: isEn
           ? [
               'Available commands:',
-              '  about              Profile & bio summary',
-              '  whoareyou          Open LinkedIn profile',
-              '  neofetch           System & stack overview',
-              '  skills             Technical stack by category',
-              '  projects [lang]    Active GitHub repositories',
-              '  contact            Social links & handles',
-              '  theme [id]         Switch accent (emerald, cyan, amber, ice)',
-              '  lang [es|en]       Switch interface language',
-              '  github             Open GitHub profile',
-              '  clear              Clear terminal output',
-              '  ???                Try `surprise` for a random easter egg',
+              '  about                  Profile & bio summary',
+              '  specialties            Core engineering areas',
+              '  skills                 Technical stack by category',
+              '  projects [lang|repo]   Active repos or repo details',
+              '  neofetch               System & stack overview',
+              '  linkedin               Open live LinkedIn profile',
+              '  github                 Open GitHub profile',
+              '  contact                Social links & email',
+              '  theme [id]             Switch accent (emerald, cyan, amber)',
+              '  lang [es|en]           Switch interface language',
+              '  clear                  Clear terminal output',
             ].join('\n')
           : [
-              'Comandos disponibles: about, whoareyou, neofetch, skills, projects, contact, theme, lang, github, clear',
-              '  about              Perfil y bio resumida',
-              '  whoareyou          Abrir perfil en LinkedIn',
-              '  neofetch           Resumen del sistema y stack',
-              '  skills             Stack técnico por categoría',
-              '  projects [lang]    Repositorios activos en GitHub',
-              '  contact            Enlaces y medios de contacto',
-              '  theme [id]         Cambiar acento (emerald, cyan, amber, ice)',
-              '  lang [es|en]       Cambiar idioma de la interfaz',
-              '  github             Abrir perfil en GitHub',
-              '  clear              Limpiar la terminal',
-              '  ???                Prueba `surprise` para un easter egg aleatorio',
+              'Comandos disponibles:',
+              '  about                  Perfil y resumen profesional',
+              '  specialties            Áreas principales de trabajo',
+              '  skills                 Stack técnico por categoría',
+              '  projects [lang|repo]   Repos activos o detalle de un repo',
+              '  neofetch               Resumen del perfil y stack',
+              '  linkedin               Abrir perfil actualizado en LinkedIn',
+              '  github                 Abrir perfil en GitHub',
+              '  contact                Canales de contacto y correo',
+              '  theme [id]             Cambiar acento (emerald, cyan, amber)',
+              '  lang [es|en]           Cambiar idioma de la interfaz',
+              '  clear                  Limpiar la terminal',
             ].join('\n'),
         action: null,
       };
 
-    case 'whoareyou': {
+    case 'linkedin':
+    case 'whoareyou':
+    case 'cv':
+    case 'resume': {
       const linkedinUrl =
         SOCIAL_LINKS.linkedin?.url ||
         'https://www.linkedin.com/in/carlos-chacon-ops/';
       return {
         response: isEn
-          ? `Opening ${linkedinUrl} ...`
-          : `Redirigiendo a ${linkedinUrl} ...`,
+          ? `Opening live profile on LinkedIn: ${linkedinUrl}`
+          : `Abriendo perfil actualizado en LinkedIn: ${linkedinUrl}`,
         action: 'openLinkedIn',
       };
     }
@@ -274,20 +281,31 @@ export function processCommand(cmd, context = {}) {
     case 'about':
       return {
         response: isEn
-          ? `User: ${PROFILE.name} (@${PROFILE.username}) | Age: ${age} | Location: ${PROFILE.location}\n${resolvedBio}`
-          : `Usuario: ${PROFILE.name} (@${PROFILE.username}) | Edad: ${age} | Ubicación: ${PROFILE.location}\n${resolvedBio}`,
+          ? `${PROFILE.name} (@${PROFILE.username}) — ${PROFILE.role.en}\nLocation: ${PROFILE.location} | Availability: ${PROFILE.availability.en}\n${resolvedBio}`
+          : `${PROFILE.name} (@${PROFILE.username}) — ${PROFILE.role.es}\nUbicación: ${PROFILE.location} | Modalidad: ${PROFILE.availability.es}\n${resolvedBio}`,
         action: null,
       };
+
+    case 'specialties': {
+      const items = TRANSLATIONS[locale].specialties.items;
+      const lines = SPECIALTIES.map(
+        (spec) => `• ${items[spec.id].title}: ${items[spec.id].description}`
+      );
+      return {
+        response: lines.join('\n'),
+        action: null,
+      };
+    }
 
     case 'neofetch': {
       const themeName = THEMES[themeId]?.name ?? themeId;
       return {
         response: [
-          `OS      LogicalReality OS`,
           `User    ${PROFILE.name} (@${PROFILE.username})`,
-          `Host    GitHub Pages`,
-          `Stack   React 19 · Vite 8 · Tailwind 4`,
-          `Langs   Python · JavaScript`,
+          `Role    ${PROFILE.role[locale]}`,
+          `Focus   ${PROFILE.focus[locale]}`,
+          `Stack   Python · JS · Cloudflare Workers · CLI`,
+          `Mode    ${PROFILE.availability[locale]}`,
           `Theme   ${themeName} (${THEMES[themeId]?.hex ?? '#00FF91'})`,
           `Locale  ${locale.toUpperCase()}`,
           `Repos   ${totalProjects}`,
@@ -317,17 +335,43 @@ export function processCommand(cmd, context = {}) {
         };
       }
 
+      if (arg) {
+        const exactRepo = visibleRepos.find(
+          (repo) => repo.name.toLowerCase() === arg
+        );
+        if (exactRepo) {
+          const curated = CURATED_PROJECTS[exactRepo.name.toLowerCase()];
+          const desc =
+            curated?.desc?.[locale] ||
+            exactRepo.desc ||
+            TRANSLATIONS[locale].projects.noDescription;
+          const lines = [
+            `/${exactRepo.name} (${exactRepo.lang}) ★ ${exactRepo.stars}`,
+            `  ${desc}`,
+            `  Repo: ${exactRepo.url}`,
+          ];
+          if (exactRepo.homepage) {
+            lines.push(`  Live: ${exactRepo.homepage}`);
+          }
+          return {
+            response: lines.join('\n'),
+            action: null,
+          };
+        }
+      }
+
       const matching = filterAndSortProjects(repos, {
         language: arg || 'all',
         featuredNames: FEATURED_REPOS,
         excludeNames: HIDDEN_REPOS,
+        excludeForks: true,
       });
 
       if (arg && matching.length === 0) {
         return {
           response: isEn
-            ? `No repositories found for language "${arg}".`
-            : `No se encontraron repositorios para el lenguaje "${arg}".`,
+            ? `No repositories found for "${arg}".`
+            : `No se encontraron repositorios para "${arg}".`,
           action: null,
         };
       }
@@ -352,16 +396,14 @@ export function processCommand(cmd, context = {}) {
     }
 
     case 'contact': {
-      const channels = [
-        `GitHub: ${PROFILE.githubUrl}`,
-        `X (Twitter): ${SOCIAL_LINKS.x.handle} (${SOCIAL_LINKS.x.url})`,
-      ];
-      if (SOCIAL_LINKS.email) {
-        channels.push(`Email: ${SOCIAL_LINKS.email.handle}`);
-      }
+      const channels = [`GitHub: ${PROFILE.githubUrl}`];
       if (SOCIAL_LINKS.linkedin) {
         channels.push(`LinkedIn: ${SOCIAL_LINKS.linkedin.url}`);
       }
+      if (SOCIAL_LINKS.email) {
+        channels.push(`Email: ${SOCIAL_LINKS.email.handle}`);
+      }
+      channels.push(`X (Twitter): ${SOCIAL_LINKS.x.url}`);
       return {
         response: channels.join('\n'),
         action: null,
@@ -409,7 +451,7 @@ export function processCommand(cmd, context = {}) {
         return {
           response: isEn
             ? `Error: unsupported language '${arg}'. Use 'es' or 'en'.`
-            : `Error: idioma no soportado '${arg}'. Usa 'es' or 'en'.`,
+            : `Error: idioma no soportado '${arg}'. Usa 'es' o 'en'.`,
           action: null,
           isError: true,
         };

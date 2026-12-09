@@ -1,4 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
+import { CURATED_PROJECTS } from '../config';
 
 function formatMonth(isoString) {
   if (!isoString) return '';
@@ -10,13 +11,22 @@ function formatMonth(isoString) {
 }
 
 /**
- * ProjectCard — Tarjeta de repositorio con badge destacado, topics y enlace demo.
+ * ProjectCard — Tarjeta de repositorio con descripción curada, badge destacado y enlace demo.
  */
-export function ProjectCard({ project, isFeatured, t, accentColor }) {
-  const description =
+export function ProjectCard({
+  project,
+  isFeatured,
+  locale = 'es',
+  t,
+  accentColor,
+}) {
+  const curated = CURATED_PROJECTS[project.name?.toLowerCase()];
+  const fallbackDesc =
     !project.desc || project.desc === 'Sin descripción disponible.'
       ? t.projects.noDescription
       : project.desc;
+  const description = curated?.desc?.[locale] || fallbackDesc;
+  const highlight = curated?.highlight?.[locale] || null;
 
   const updatedLabel = formatMonth(project.updatedAt);
   const topics = Array.isArray(project.topics) ? project.topics.slice(0, 3) : [];
@@ -50,9 +60,19 @@ export function ProjectCard({ project, isFeatured, t, accentColor }) {
           )}
         </div>
 
-        <p className="text-sm text-zinc-400 leading-relaxed line-clamp-2">
+        <p
+          className={`text-sm text-zinc-400 leading-relaxed ${
+            isFeatured ? 'line-clamp-3' : 'line-clamp-2'
+          }`}
+        >
           {description}
         </p>
+
+        {highlight && (
+          <p className="font-mono text-[11px] text-zinc-300/90">
+            {highlight}
+          </p>
+        )}
 
         {topics.length > 0 && (
           <ul className="flex flex-wrap gap-1.5">

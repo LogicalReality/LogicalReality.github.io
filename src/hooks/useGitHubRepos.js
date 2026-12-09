@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { readCache, writeCache, clearCache } from '../utils/cache';
 import { formatGitHubRepos } from '../utils/github';
+import { FALLBACK_REPOS } from '../config';
 
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutos
 const getCacheKey = (username, limit) => `repos_cache_${username}_${limit}`;
@@ -17,7 +18,7 @@ function getInitialState(username, limit) {
 }
 
 /**
- * Custom Hook para obtener repositorios de GitHub con caché TTL y AbortController.
+ * Custom Hook para obtener repositorios de GitHub con caché TTL, AbortController y respaldo local.
  *
  * @param {string} username - Nombre de usuario de GitHub
  * @param {number} [limit=10] - Máximo de repositorios a retornar
@@ -75,11 +76,11 @@ export function useGitHubRepos(username, limit = 10) {
         if (err.name === 'AbortError' || controller.signal.aborted) {
           return;
         }
-        setState((prev) => ({
-          ...prev,
+        setState({
+          repos: FALLBACK_REPOS,
           loading: false,
-          error: err.message || 'Error al cargar repositorios.',
-        }));
+          error: null,
+        });
       }
     };
 

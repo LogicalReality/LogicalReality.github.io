@@ -9,7 +9,11 @@
  * @param {string[]} [excludeNames=[]]
  * @returns {string[]}
  */
-export function getAvailableLanguages(projects, excludeNames = []) {
+export function getAvailableLanguages(
+  projects,
+  excludeNames = [],
+  { excludeForks = false } = {}
+) {
   if (!Array.isArray(projects)) return [];
 
   const excludeSet = new Set(
@@ -20,6 +24,7 @@ export function getAvailableLanguages(projects, excludeNames = []) {
   for (const project of projects) {
     if (!project || !project.name) continue;
     if (excludeSet.has(project.name.toLowerCase())) continue;
+    if (excludeForks && project.isFork) continue;
     if (project.lang) {
       langSet.add(project.lang);
     }
@@ -43,6 +48,7 @@ export function getAvailableLanguages(projects, excludeNames = []) {
  * @param {string} [options.query='']
  * @param {string[]} [options.featuredNames=[]]
  * @param {string[]} [options.excludeNames=[]]
+ * @param {boolean} [options.excludeForks=false]
  * @returns {Array}
  */
 export function filterAndSortProjects(
@@ -53,6 +59,7 @@ export function filterAndSortProjects(
     query = '',
     featuredNames = [],
     excludeNames = [],
+    excludeForks = false,
   } = {}
 ) {
   if (!Array.isArray(projects)) return [];
@@ -72,6 +79,7 @@ export function filterAndSortProjects(
     const lowerName = project.name.toLowerCase();
 
     if (excludeSet.has(lowerName)) return false;
+    if (excludeForks && project.isFork) return false;
     if (featuredOnly && !featuredOrder.has(lowerName)) return false;
 
     if (

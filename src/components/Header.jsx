@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Mail } from 'lucide-react';
 import { PROFILE, SOCIAL_LINKS } from '../config';
-import { GitHubIcon, LinkedInIcon, XIcon } from './BrandIcons';
+import { GitHubIcon, LinkedInIcon } from './BrandIcons';
 
 const BRAND_TEXT = PROFILE.username.toLowerCase();
 const SCRAMBLE_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789_$#@';
@@ -73,6 +74,7 @@ export function Header({
 
   const navItems = [
     { href: '#terminal', label: t.nav.terminal },
+    { href: '#specialties', label: t.nav.specialties },
     { href: '#skills', label: t.nav.skills },
     { href: '#projects', label: t.nav.projects },
     { href: '#activity', label: t.nav.activity },
@@ -99,14 +101,14 @@ export function Header({
         </a>
 
         <nav
-          className="hidden md:flex items-center gap-6 text-sm text-zinc-400"
+          className="hidden md:flex items-center gap-5 text-sm text-zinc-400"
           aria-label="Navegación principal"
         >
           {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="hover:text-zinc-100 transition-colors"
+              className="hover:text-zinc-100 transition-colors whitespace-nowrap"
             >
               {item.label}
             </a>
@@ -173,16 +175,6 @@ export function Header({
             >
               <GitHubIcon className="w-4 h-4" />
             </a>
-            <a
-              href={SOCIAL_LINKS.x.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={SOCIAL_LINKS.x.label}
-              aria-label={`X: ${SOCIAL_LINKS.x.handle}`}
-              className="hover:text-zinc-100 transition-colors"
-            >
-              <XIcon className="w-4 h-4" />
-            </a>
             {SOCIAL_LINKS.linkedin && (
               <a
                 href={SOCIAL_LINKS.linkedin.url}
@@ -195,9 +187,34 @@ export function Header({
                 <LinkedInIcon className="w-4 h-4" />
               </a>
             )}
+            {SOCIAL_LINKS.email && (
+              <a
+                href={SOCIAL_LINKS.email.url}
+                title={SOCIAL_LINKS.email.handle}
+                aria-label={`Email: ${SOCIAL_LINKS.email.handle}`}
+                className="hover:text-zinc-100 transition-colors"
+              >
+                <Mail className="w-4 h-4" aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
       </div>
+
+      <nav
+        className="md:hidden border-t border-white/[0.04] px-4 py-2 flex items-center gap-4 overflow-x-auto terminal-scroll font-mono text-xs text-zinc-400"
+        aria-label="Navegación móvil"
+      >
+        {navItems.map((item) => (
+          <a
+            key={item.href}
+            href={item.href}
+            className="hover:text-zinc-100 transition-colors whitespace-nowrap shrink-0"
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
     </header>
   );
 }

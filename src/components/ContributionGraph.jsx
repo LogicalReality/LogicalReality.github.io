@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { useContributions } from '../hooks/useContributions';
-import { GITHUB_USERNAME } from '../config';
+import { GITHUB_USERNAME, PROFILE } from '../config';
 
 const WEEKS_TO_SHOW = 52;
 const DAYS_PER_WEEK = 7;
@@ -8,16 +9,6 @@ const INTENSITY_ALPHAS = [0.08, 0.25, 0.45, 0.72, 1];
 
 const SKELETON_WEEKS = Array.from({ length: WEEKS_TO_SHOW }, (_, w) =>
   Array.from({ length: DAYS_PER_WEEK }, (_, d) => `${w}-${d}`)
-);
-
-const FALLBACK_WEEKS = Array.from({ length: WEEKS_TO_SHOW }, (_, w) =>
-  Array.from({ length: DAYS_PER_WEEK }, (_, d) => {
-    const idx = w * DAYS_PER_WEEK + d;
-    return {
-      id: `fallback-${w}-${d}`,
-      level: Math.max(0, Math.min(4, Math.floor(Math.sin(idx * 0.45) * 2 + 2))),
-    };
-  })
 );
 
 function getCellStyle(level) {
@@ -80,101 +71,107 @@ export const ContributionGraph = memo(function ContributionGraph({
       </div>
 
       <div className="surface-card rounded-xl p-5 space-y-4">
-        <div className="flex items-center justify-between gap-4 font-mono text-xs text-zinc-400 min-h-5">
-          <span>
-            {loading
-              ? t.activity.syncing
-              : error
-                ? t.activity.offline
-                : formatDayDetail(activeDay)}
-          </span>
-        </div>
-
-        <div className="flex items-start gap-2">
-          <div
-            className="hidden sm:flex flex-col gap-1 text-[10px] font-mono text-zinc-500 pr-1 select-none shrink-0"
-            aria-hidden="true"
-          >
-            {weekdaySlots.map((label, idx) => (
-              <span key={idx} className="h-3 leading-3">
-                {label}
-              </span>
-            ))}
-          </div>
-
-          {loading ? (
-            <div className="flex gap-1 overflow-x-auto pb-2 terminal-scroll flex-1">
-              {SKELETON_WEEKS.map((week, wIdx) => (
-                <div key={wIdx} className="flex flex-col gap-1 shrink-0">
-                  {week.map((cellKey) => (
-                    <div
-                      key={cellKey}
-                      className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2px] animate-pulse"
-                      style={getCellStyle(0)}
-                    />
-                  ))}
-                </div>
-              ))}
+        {error ? (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-3">
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-zinc-200">
+                {t.activity.offlineTitle}
+              </p>
+              <p className="text-xs text-zinc-400">{t.activity.offlineHint}</p>
             </div>
-          ) : error ? (
-            <div className="flex gap-1 overflow-x-auto pb-2 terminal-scroll flex-1">
-              {FALLBACK_WEEKS.map((week, wIdx) => (
-                <div key={wIdx} className="flex flex-col gap-1 shrink-0">
-                  {week.map((day) => (
-                    <div
-                      key={day.id}
-                      className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2px]"
-                      style={getCellStyle(day.level)}
-                    />
-                  ))}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div
-              className="flex gap-1 overflow-x-auto pb-2 terminal-scroll flex-1"
-              onMouseLeave={() => setActiveDay(null)}
+            <a
+              href={PROFILE.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-mono text-xs px-3.5 py-2 rounded-lg border border-white/10 text-zinc-200 hover:bg-white/[0.06] transition-colors self-start sm:self-auto shrink-0"
             >
-              {weeks.map((week, wIdx) => (
-                <div
-                  key={week[0]?.date ?? wIdx}
-                  className="flex flex-col gap-1 shrink-0"
-                >
-                  {week.map((day) => (
-                    <button
-                      key={day.date}
-                      type="button"
-                      onMouseEnter={() => setActiveDay(day)}
-                      onFocus={() => setActiveDay(day)}
-                      onBlur={() => setActiveDay(null)}
-                      aria-label={formatDayDetail(day)}
-                      className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2px] border-0 p-0 cursor-default transition-transform hover:scale-125 focus:scale-125"
-                      style={getCellStyle(day.level)}
-                    />
+              <span>{t.activity.viewGithub}</span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-4 font-mono text-xs text-zinc-400 min-h-5">
+              <span>
+                {loading ? t.activity.syncing : formatDayDetail(activeDay)}
+              </span>
+            </div>
+
+            <div className="flex items-start gap-2">
+              <div
+                className="hidden sm:flex flex-col gap-1 text-[10px] font-mono text-zinc-500 pr-1 select-none shrink-0"
+                aria-hidden="true"
+              >
+                {weekdaySlots.map((label, idx) => (
+                  <span key={idx} className="h-3 leading-3">
+                    {label}
+                  </span>
+                ))}
+              </div>
+
+              {loading ? (
+                <div className="flex gap-1 overflow-x-auto pb-2 terminal-scroll flex-1">
+                  {SKELETON_WEEKS.map((week, wIdx) => (
+                    <div key={wIdx} className="flex flex-col gap-1 shrink-0">
+                      {week.map((cellKey) => (
+                        <div
+                          key={cellKey}
+                          className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2px] animate-pulse"
+                          style={getCellStyle(0)}
+                        />
+                      ))}
+                    </div>
                   ))}
                 </div>
-              ))}
+              ) : (
+                <div
+                  className="flex gap-1 overflow-x-auto pb-2 terminal-scroll flex-1"
+                  onMouseLeave={() => setActiveDay(null)}
+                >
+                  {weeks.map((week, wIdx) => (
+                    <div
+                      key={week[0]?.date ?? wIdx}
+                      className="flex flex-col gap-1 shrink-0"
+                    >
+                      {week.map((day) => (
+                        <button
+                          key={day.date}
+                          type="button"
+                          onMouseEnter={() => setActiveDay(day)}
+                          onFocus={() => setActiveDay(day)}
+                          onBlur={() => setActiveDay(null)}
+                          aria-label={formatDayDetail(day)}
+                          className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2px] border-0 p-0 cursor-default transition-transform hover:scale-125 focus:scale-125"
+                          style={getCellStyle(day.level)}
+                        />
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-          )}
-        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/[0.06] font-mono text-[11px] text-zinc-500">
-          <span>
-            github.com/{GITHUB_USERNAME} · {t.activity.windowLabel}
-          </span>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/[0.06] font-mono text-[11px] text-zinc-500">
+              <span>
+                github.com/{GITHUB_USERNAME} · {t.activity.windowLabel}
+              </span>
 
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span>{t.activity.less}</span>
-            {INTENSITY_ALPHAS.map((alpha, idx) => (
-              <span
-                key={idx}
-                className="w-2.5 h-2.5 rounded-[2px] inline-block"
-                style={{ backgroundColor: `rgb(var(--accent-rgb) / ${alpha})` }}
-              />
-            ))}
-            <span>{t.activity.more}</span>
-          </div>
-        </div>
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                <span>{t.activity.less}</span>
+                {INTENSITY_ALPHAS.map((alpha, idx) => (
+                  <span
+                    key={idx}
+                    className="w-2.5 h-2.5 rounded-[2px] inline-block"
+                    style={{
+                      backgroundColor: `rgb(var(--accent-rgb) / ${alpha})`,
+                    }}
+                  />
+                ))}
+                <span>{t.activity.more}</span>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </section>
   );

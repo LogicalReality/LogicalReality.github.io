@@ -40,15 +40,18 @@ export const ContactSection = memo(function ContactSection({ t, accentColor }) {
       url: SOCIAL_LINKS.github.url,
       icon: <GitHubIcon className="w-4 h-4" />,
     },
-    {
-      id: 'x',
-      label: SOCIAL_LINKS.x.label,
-      value: SOCIAL_LINKS.x.handle,
-      hint: t.contact.channels.x,
-      url: SOCIAL_LINKS.x.url,
-      icon: <XIcon className="w-4 h-4" />,
-    },
   ];
+
+  if (SOCIAL_LINKS.linkedin) {
+    channels.push({
+      id: 'linkedin',
+      label: 'LinkedIn',
+      value: SOCIAL_LINKS.linkedin.handle,
+      hint: t.contact.channels.linkedin,
+      url: SOCIAL_LINKS.linkedin.url,
+      icon: <LinkedInIcon className="w-4 h-4" />,
+    });
+  }
 
   if (SOCIAL_LINKS.email) {
     channels.push({
@@ -61,16 +64,14 @@ export const ContactSection = memo(function ContactSection({ t, accentColor }) {
     });
   }
 
-  if (SOCIAL_LINKS.linkedin) {
-    channels.push({
-      id: 'linkedin',
-      label: 'LinkedIn',
-      value: SOCIAL_LINKS.linkedin.handle,
-      hint: t.contact.channels.linkedin,
-      url: SOCIAL_LINKS.linkedin.url,
-      icon: <LinkedInIcon className="w-4 h-4" />,
-    });
-  }
+  channels.push({
+    id: 'x',
+    label: SOCIAL_LINKS.x.label,
+    value: SOCIAL_LINKS.x.handle,
+    hint: t.contact.channels.x,
+    url: SOCIAL_LINKS.x.url,
+    icon: <XIcon className="w-4 h-4" />,
+  });
 
   if (SOCIAL_LINKS.cv) {
     channels.push({
@@ -110,7 +111,11 @@ export const ContactSection = memo(function ContactSection({ t, accentColor }) {
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg font-mono text-xs border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 transition-colors cursor-pointer self-start md:self-auto shrink-0"
           >
             {copied ? (
-              <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+              <Check
+                className="w-3.5 h-3.5"
+                style={{ color: accentColor }}
+                aria-hidden="true"
+              />
             ) : (
               <Copy className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
             )}

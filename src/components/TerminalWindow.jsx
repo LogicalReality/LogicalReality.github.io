@@ -1,5 +1,31 @@
 import { useEffect, useRef } from 'react';
 
+const URL_REGEX = /(https?:\/\/[^\s)]+)/g;
+
+function renderTextWithLinks(text) {
+  if (typeof text !== 'string' || !text.includes('http')) {
+    return text;
+  }
+
+  return text.split(URL_REGEX).map((part, idx) => {
+    if (part.startsWith('http://') || part.startsWith('https://')) {
+      return (
+        <a
+          key={`${part}-${idx}`}
+          href={part}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="underline decoration-white/25 hover:text-white hover:decoration-current transition-colors"
+        >
+          {part}
+        </a>
+      );
+    }
+    return part;
+  });
+}
+
 /**
  * TerminalWindow — Ventana CLI interactiva sin recuadro de foco invasivo y con cursor estilo terminal.
  */
@@ -89,7 +115,7 @@ export function TerminalWindow({
               className={toneClass}
               style={log.type === 'easter' ? { color: accentColor } : undefined}
             >
-              {text}
+              {renderTextWithLinks(text)}
             </div>
           );
         })}

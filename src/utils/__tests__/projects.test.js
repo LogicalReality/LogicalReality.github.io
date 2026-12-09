@@ -115,6 +115,32 @@ describe('projects utils', () => {
       });
       expect(byDesc.map((r) => r.name)).toEqual(['PESync']);
     });
+
+    it('excluye forks cuando excludeForks es true', () => {
+      const withFork = [
+        ...MOCK_REPOS,
+        {
+          id: 99,
+          name: 'forked-rust-tool',
+          lang: 'Rust',
+          stars: 5,
+          desc: 'Fork',
+          topics: [],
+          isFork: true,
+        },
+      ];
+
+      expect(
+        getAvailableLanguages(withFork, excludeNames, { excludeForks: true })
+      ).toEqual(['JavaScript', 'Python']);
+
+      const filtered = filterAndSortProjects(withFork, {
+        featuredNames,
+        excludeNames,
+        excludeForks: true,
+      });
+      expect(filtered.map((r) => r.name)).not.toContain('forked-rust-tool');
+    });
   });
 
   describe('splitFeaturedProjects', () => {
