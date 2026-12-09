@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 const URL_REGEX = /(https?:\/\/[^\s)]+)/g;
 
@@ -27,7 +27,7 @@ function renderTextWithLinks(text) {
 }
 
 /**
- * TerminalWindow — Ventana CLI interactiva sin recuadro de foco invasivo y con cursor estilo terminal.
+ * TerminalWindow — Ventana CLI interactiva con cursor de bloque estilo terminal.
  */
 export function TerminalWindow({
   history,
@@ -40,6 +40,9 @@ export function TerminalWindow({
 }) {
   const scrollContainerRef = useRef(null);
   const inputRef = useRef(null);
+  const [caretIndex, setCaretIndex] = useState(0);
+  const [scrollLeft, setScrollLeft] = useState(0);
+  const [isFocused, setIsFocused] = useState(false);
 
   useEffect(() => {
     if (scrollContainerRef.current) {
@@ -48,12 +51,27 @@ export function TerminalWindow({
     }
   }, [history]);
 
+  const syncCaret = useCallback(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    setCaretIndex(input.selectionStart ?? input.value.length);
+    setScrollLeft(input.scrollLeft ?? 0);
+  }, []);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(syncCaret);
+    return () => cancelAnimationFrame(frame);
+  }, [command, syncCaret]);
+
   const handleContainerClick = () => {
     const selection = window.getSelection()?.toString();
     if (!selection && inputRef.current) {
       inputRef.current.focus();
     }
   };
+
+  const safeCaret = Math.min(caretIndex, command.length);
+  const textBeforeCaret = command.slice(0, safeCaret);
 
   return (
     <section
@@ -122,26 +140,60 @@ export function TerminalWindow({
 
         <div className="flex items-center mt-2.5">
           <span
-            className="mr-2 font-semibold select-none"
+            className="mr-2 font-semibold select-none shrink-0"
             style={{ color: accentColor }}
             aria-hidden="true"
           >
             $
           </span>
-          <input
-            ref={inputRef}
-            id="terminal-input"
-            type="text"
-            value={command}
-            onChange={(e) => onCommandChange(e.target.value)}
-            onKeyDown={onKeyDown}
-            aria-label={t.terminal.ariaLabel}
-            placeholder={t.terminal.placeholder}
-            autoComplete="off"
-            spellCheck={false}
-            style={{ caretColor: accentColor }}
-            className="bg-transparent border-none outline-none focus:outline-none focus-visible:outline-none flex-grow text-zinc-100 placeholder:text-zinc-600"
-          />
+          <div className="relative flex-1 min-w-0 flex items-center">
+            <input
+              ref={inputRef}
+              id="terminal-input"
+              type="text"
+              value={command}
+              onChange={(e) => {
+                onCommandChange(e.target.value);
+                setCaretIndex(e.target.selectionStart ?? e.target.value.length);
+              }}
+              onKeyDown={onKeyDown}
+              onKeyUp={syncCaret}
+              onClick={syncCaret}
+              onSelect={syncCaret}
+              onScroll={syncCaret}
+              onFocus={() => {
+                setIsFocused(true);
+                syncCaret();
+              }}
+              onBlur={() => setIsFocused(false)}
+              aria-label={t.terminal.ariaLabel}
+              autoComplete="off"
+              spellCheck={false}
+              className="relative z-10 w-full bg-transparent border-none outline-none focus:outline-none focus-visible:outline-none p-0 text-zinc-100 caret-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 flex items-center overflow-hidden"
+            >
+              <div
+                className="flex items-center whitespace-pre"
+                style={{ transform: `translateX(-${scrollLeft}px)` }}
+              >
+                <span className="text-transparent">{textBeforeCaret}</span>
+                <span
+                  className={`inline-block w-1.5 h-3.5 rounded-[1px] shrink-0 ${
+                    isFocused ? 'animate-blink' : 'opacity-70'
+                  } ${safeCaret < command.length ? 'opacity-80' : ''}`}
+                  style={{ backgroundColor: accentColor }}
+                />
+                {!command && (
+                  <span className="ml-2 text-zinc-600 select-none">
+                    {t.terminal.placeholder}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 

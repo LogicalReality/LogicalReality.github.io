@@ -4,7 +4,6 @@ export const TRANSLATIONS = {
     nav: {
       terminal: 'Terminal',
       specialties: 'Especialidades',
-      skills: 'Stack',
       projects: 'Proyectos',
       activity: 'Actividad',
       contact: 'Contacto',
@@ -64,19 +63,14 @@ export const TRANSLATIONS = {
       },
     },
     skills: {
-      eyebrow: '02 / STACK',
-      title: 'Stack y herramientas',
-      subtitle:
-        'Tecnologías principales en automatización con Python, serverless y entorno CLI.',
       categories: {
-        languages: 'Lenguajes & Datos',
-        backend: 'Backend & Cloud',
-        automation: 'Automatización & Bots',
-        tooling: 'Entorno & QA',
+        languages: 'Lenguajes',
+        backend: 'Backend & Bots',
+        tooling: 'Entorno',
       },
     },
     projects: {
-      eyebrow: '03 / PROYECTOS',
+      eyebrow: '02 / PROYECTOS',
       title: 'Repositorios',
       subtitle: 'Sincronizado en vivo desde GitHub con caché local.',
       allLanguages: 'Todos',
@@ -102,7 +96,7 @@ export const TRANSLATIONS = {
       starsLabel: 'Estrellas',
     },
     activity: {
-      eyebrow: '04 / ACTIVIDAD',
+      eyebrow: '03 / ACTIVIDAD',
       title: 'Contribuciones en GitHub',
       yearSummary: '{total} contribuciones en el último año',
       syncing: 'Sincronizando actividad...',
@@ -118,7 +112,7 @@ export const TRANSLATIONS = {
       windowLabel: 'Últimas 52 semanas',
     },
     contact: {
-      eyebrow: '05 / CONTACTO',
+      eyebrow: '04 / CONTACTO',
       title: 'Contacto directo',
       description:
         'Disponible para colaborar en automatización con Python, bots serverless, pipelines de datos o integraciones con APIs.',
@@ -141,7 +135,6 @@ export const TRANSLATIONS = {
     nav: {
       terminal: 'Terminal',
       specialties: 'Specialties',
-      skills: 'Stack',
       projects: 'Projects',
       activity: 'Activity',
       contact: 'Contact',
@@ -201,19 +194,14 @@ export const TRANSLATIONS = {
       },
     },
     skills: {
-      eyebrow: '02 / STACK',
-      title: 'Stack & tooling',
-      subtitle:
-        'Core technologies across Python automation, serverless backends, and CLI tooling.',
       categories: {
-        languages: 'Languages & Data',
-        backend: 'Backend & Cloud',
-        automation: 'Automation & Bots',
-        tooling: 'Tooling & QA',
+        languages: 'Languages',
+        backend: 'Backend & Bots',
+        tooling: 'Tooling',
       },
     },
     projects: {
-      eyebrow: '03 / PROJECTS',
+      eyebrow: '02 / PROJECTS',
       title: 'Repositories',
       subtitle: 'Synced live from GitHub with local caching.',
       allLanguages: 'All',
@@ -239,7 +227,7 @@ export const TRANSLATIONS = {
       starsLabel: 'Stars',
     },
     activity: {
-      eyebrow: '04 / ACTIVITY',
+      eyebrow: '03 / ACTIVITY',
       title: 'GitHub Contributions',
       yearSummary: '{total} contributions in the last year',
       syncing: 'Syncing activity...',
@@ -255,7 +243,7 @@ export const TRANSLATIONS = {
       windowLabel: 'Last 52 weeks',
     },
     contact: {
-      eyebrow: '05 / CONTACT',
+      eyebrow: '04 / CONTACT',
       title: 'Get in touch',
       description:
         'Open to discussing Python automation, serverless bots, data pipelines, or API integrations.',

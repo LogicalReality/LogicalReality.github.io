@@ -15,7 +15,6 @@ import { Header } from './components/Header';
 import { IdentityCard } from './components/IdentityCard';
 import { TerminalWindow } from './components/TerminalWindow';
 import { SpecialtiesSection } from './components/SpecialtiesSection';
-import { SkillsSection } from './components/SkillsSection';
 import { ProjectList } from './components/ProjectList';
 import { ContributionGraph } from './components/ContributionGraph';
 import { ContactSection } from './components/ContactSection';
@@ -120,11 +119,7 @@ const App = () => {
           <SpecialtiesSection t={t} accentColor={theme.hex} />
         </div>
 
-        <div className="animate-fade-up" style={{ animationDelay: '80ms' }}>
-          <SkillsSection t={t} accentColor={theme.hex} />
-        </div>
-
-        <div className="animate-fade-up" style={{ animationDelay: '120ms' }}>
+        <div className="animate-fade-up" style={{ animationDelay: '100ms' }}>
           <ProjectList
             projects={projects}
             loading={loading}

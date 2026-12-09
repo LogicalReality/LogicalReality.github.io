@@ -74,30 +74,15 @@ export const SPECIALTIES = [
 export const SKILLS = [
   {
     id: 'languages',
-    items: ['Python', 'JavaScript (ES6+)', 'Bash / CLI', 'SQL / JSON'],
+    items: ['Python', 'JavaScript', 'Bash'],
   },
   {
     id: 'backend',
-    items: [
-      'Cloudflare Workers',
-      'Cloudflare Pages',
-      'REST APIs',
-      'Webhooks',
-      'Serverless',
-    ],
-  },
-  {
-    id: 'automation',
-    items: [
-      'Telegram & Discord Bots',
-      'Document Pipelines (RTF/DOCX)',
-      'Media & Scraping Pipelines',
-      'Backup & Sync Scripts',
-    ],
+    items: ['Cloudflare Workers', 'REST APIs', 'Telegram & Discord Bots'],
   },
   {
     id: 'tooling',
-    items: ['Git & GitHub', 'GitHub Actions', 'Linux', 'Vitest', 'ESLint', 'pnpm'],
+    items: ['Git & GitHub', 'GitHub Actions', 'Linux'],
   },
 ];
 

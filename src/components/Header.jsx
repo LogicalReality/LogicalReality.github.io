@@ -75,7 +75,6 @@ export function Header({
   const navItems = [
     { href: '#terminal', label: t.nav.terminal },
     { href: '#specialties', label: t.nav.specialties },
-    { href: '#skills', label: t.nav.skills },
     { href: '#projects', label: t.nav.projects },
     { href: '#activity', label: t.nav.activity },
     { href: '#contact', label: t.nav.contact },

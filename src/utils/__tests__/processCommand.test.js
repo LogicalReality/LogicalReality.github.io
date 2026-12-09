@@ -115,13 +115,13 @@ describe('processCommand', () => {
   describe('comando: skills', () => {
     it('lista categorías de habilidades en ambos idiomas', () => {
       const es = processCommand('skills', context);
-      expect(es.response).toContain('Lenguajes & Datos');
+      expect(es.response).toContain('Lenguajes');
       expect(es.response).toContain('Python');
       expect(es.response).toContain('Cloudflare Workers');
 
       const en = processCommand('skills', { ...context, lang: 'en' });
-      expect(en.response).toContain('Languages & Data');
-      expect(en.response).toContain('Automation & Bots');
+      expect(en.response).toContain('Languages');
+      expect(en.response).toContain('Backend & Bots');
     });
   });
 
