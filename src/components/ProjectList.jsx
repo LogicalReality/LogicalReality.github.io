@@ -211,7 +211,6 @@ export const ProjectList = memo(function ProjectList({
               </div>
             )}
           </div>
-          <p className="text-sm text-zinc-400 mt-1">{t.projects.subtitle}</p>
         </div>
 
         {!loading && !error && allVisibleProjects.length > 0 && (

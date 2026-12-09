@@ -98,12 +98,8 @@ export const ContactSection = memo(function ContactSection({ t, accentColor }) {
         </h2>
       </div>
 
-      <div className="surface-card rounded-xl p-6 space-y-6">
-        <p className="text-sm text-zinc-300 max-w-2xl leading-relaxed">
-          {t.contact.description}
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-white/[0.06]">
+      <div className="surface-card rounded-xl p-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {channels.map((channel) => {
             const isEmail = channel.id === 'email';
             const isExternal = !channel.url.startsWith('mailto:');
