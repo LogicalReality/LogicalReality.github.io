@@ -191,7 +191,7 @@ export const ProjectList = memo(function ProjectList({
           </p>
           <div className="flex items-center gap-3 mt-1">
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100">
-              {t.projects.title}
+              <ScrambleText text={t.projects.title} signal={scrambleSignal} />
             </h2>
             {!loading && !error && (
               <div className="flex items-center gap-1.5">

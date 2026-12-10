@@ -50,7 +50,7 @@ export function IdentityCard({
           )}
           <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100">
-              {PROFILE.name}
+              <ScrambleText text={PROFILE.name} signal={scrambleSignal} />
             </h1>
             <p className="font-mono text-xs mt-1" style={{ color: accentColor }}>
               @<ScrambleText text={PROFILE.username} signal={scrambleSignal} />
@@ -71,7 +71,7 @@ export function IdentityCard({
           {metadata.map((item) => (
             <div key={item.label} className="min-w-0">
               <dt className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
-                {item.label}
+                <ScrambleText text={item.label} signal={scrambleSignal} />
               </dt>
               <dd className="text-sm font-medium text-zinc-200 mt-0.5 leading-snug">
                 {item.value}
@@ -88,7 +88,9 @@ export function IdentityCard({
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-zinc-100 text-zinc-950 hover:bg-white transition-colors"
           >
             <GitHubIcon className="w-3.5 h-3.5" />
-            <span>{t.hero.actions.github}</span>
+            <span>
+              <ScrambleText text={t.hero.actions.github} signal={scrambleSignal} />
+            </span>
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </a>
 
@@ -100,7 +102,9 @@ export function IdentityCard({
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-white/10 text-zinc-200 hover:bg-white/[0.05] transition-colors"
             >
               <LinkedInIcon className="w-3.5 h-3.5" />
-              <span>{t.hero.actions.linkedin}</span>
+              <span>
+                <ScrambleText text={t.hero.actions.linkedin} signal={scrambleSignal} />
+              </span>
               <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
             </a>
           )}
@@ -110,7 +114,9 @@ export function IdentityCard({
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-white/10 text-zinc-200 hover:bg-white/[0.05] transition-colors"
           >
             <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{t.hero.actions.contact}</span>
+            <span>
+              <ScrambleText text={t.hero.actions.contact} signal={scrambleSignal} />
+            </span>
           </a>
 
           {onOpenTerminal && (
@@ -125,7 +131,9 @@ export function IdentityCard({
                 style={{ color: accentColor }}
                 aria-hidden="true"
               />
-              <span>{t.hero.actions.terminal}</span>
+              <span>
+                <ScrambleText text={t.hero.actions.terminal} signal={scrambleSignal} />
+              </span>
             </button>
           )}
         </div>

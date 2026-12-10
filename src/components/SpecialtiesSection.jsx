@@ -27,7 +27,7 @@ export const SpecialtiesSection = memo(function SpecialtiesSection({
           <ScrambleText text={t.specialties.eyebrow} signal={scrambleSignal} />
         </p>
         <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100 mt-1">
-          {t.specialties.title}
+          <ScrambleText text={t.specialties.title} signal={scrambleSignal} />
         </h2>
       </div>
 
@@ -51,7 +51,7 @@ export const SpecialtiesSection = memo(function SpecialtiesSection({
                     <Icon className="w-4 h-4" />
                   </span>
                   <h3 className="text-sm font-semibold text-zinc-100 leading-snug">
-                    {copy.title}
+                    <ScrambleText text={copy.title} signal={scrambleSignal} />
                   </h3>
                 </div>
 

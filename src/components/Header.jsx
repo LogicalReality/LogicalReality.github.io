@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Mail } from 'lucide-react';
 import { PROFILE, SOCIAL_LINKS } from '../config';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons';
+import { ScrambleText } from './ScrambleText';
 
 const BRAND_TEXT = PROFILE.username.toLowerCase();
 const SCRAMBLE_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789_$#@';
@@ -110,7 +111,7 @@ export function Header({
               href={item.href}
               className="hover:text-zinc-100 transition-colors whitespace-nowrap"
             >
-              {item.label}
+              <ScrambleText text={item.label} signal={pulseSignal} />
             </a>
           ))}
           {onOpenTerminal && (
@@ -122,7 +123,7 @@ export function Header({
               <span style={{ color: accentColor }} aria-hidden="true">
                 &gt;_
               </span>{' '}
-              {t.nav.terminal}
+              <ScrambleText text={t.nav.terminal} signal={pulseSignal} />
             </button>
           )}
         </nav>

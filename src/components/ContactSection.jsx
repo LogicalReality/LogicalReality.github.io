@@ -99,7 +99,7 @@ export const ContactSection = memo(function ContactSection({
           <ScrambleText text={t.contact.eyebrow} signal={scrambleSignal} />
         </p>
         <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100 mt-1">
-          {t.contact.title}
+          <ScrambleText text={t.contact.title} signal={scrambleSignal} />
         </h2>
       </div>
 

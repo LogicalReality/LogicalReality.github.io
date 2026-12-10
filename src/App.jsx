@@ -40,6 +40,11 @@ const App = () => {
     setPulseSignal((prev) => prev + 1);
   }, []);
 
+  const handleToggleLocale = useCallback(() => {
+    toggleLocale();
+    triggerPulse();
+  }, [toggleLocale, triggerPulse]);
+
   const openTerminal = useCallback(() => {
     setTerminalOpen(true);
   }, []);
@@ -88,7 +93,7 @@ const App = () => {
 
       <Header
         locale={locale}
-        onToggleLocale={toggleLocale}
+        onToggleLocale={handleToggleLocale}
         themeId={themeId}
         themes={themes}
         onSelectTheme={setThemeId}

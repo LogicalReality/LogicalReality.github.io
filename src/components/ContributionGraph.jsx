@@ -61,7 +61,7 @@ export const ContributionGraph = memo(function ContributionGraph({
             <ScrambleText text={t.activity.eyebrow} signal={scrambleSignal} />
           </p>
           <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100 mt-1">
-            {t.activity.title}
+            <ScrambleText text={t.activity.title} signal={scrambleSignal} />
           </h2>
         </div>
 
