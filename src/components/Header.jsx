@@ -27,10 +27,8 @@ export function Header({
     typeof window !== 'undefined' &&
     Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
-  const [showRealName, setShowRealName] = useState(true);
-  const [brandLabel, setBrandLabel] = useState(() =>
-    reducedMotion ? TARGET_BRAND : INITIAL_BRAND
-  );
+  const [showRealName, setShowRealName] = useState(false);
+  const [brandLabel, setBrandLabel] = useState(INITIAL_BRAND);
   const timerRef = useRef(null);
   const isFirstMountRef = useRef(true);
 
