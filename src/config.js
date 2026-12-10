@@ -232,9 +232,9 @@ export const FALLBACK_REPOS = [
 export const HIDDEN_REPOS = ['LogicalReality'];
 
 export const THEMES = {
-  emerald: { id: 'emerald', name: 'Emerald', hex: '#00FF91', rgb: '0 255 145' },
-  cyan: { id: 'cyan', name: 'Cyan', hex: '#22D3EE', rgb: '34 211 238' },
-  amber: { id: 'amber', name: 'Amber', hex: '#FBBF24', rgb: '251 191 36' },
+  emerald: { id: 'emerald', name: 'Emerald', hex: '#34D399', rgb: '52 211 153' },
+  cyan: { id: 'cyan', name: 'Cyan', hex: '#38BDF8', rgb: '56 189 248' },
+  indigo: { id: 'indigo', name: 'Indigo', hex: '#818CF8', rgb: '129 140 248' },
 };
 
 export const DEFAULT_THEME_ID = 'emerald';

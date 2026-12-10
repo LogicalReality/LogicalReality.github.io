@@ -273,7 +273,7 @@ describe('autocompleteCommand', () => {
     });
 
     const themeAll = autocompleteCommand('theme ');
-    expect(themeAll.suggestions).toEqual(['emerald', 'cyan', 'amber']);
+    expect(themeAll.suggestions).toEqual(['emerald', 'cyan', 'indigo']);
 
     expect(autocompleteCommand('lang ')).toEqual({
       completed: 'lang e',
