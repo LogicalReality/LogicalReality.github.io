@@ -87,10 +87,12 @@ export const SKILLS = [
 ];
 
 export const FEATURED_REPOS = [
+  'LogicalReality.github.io',
+  'asistente-fruver',
+  'gamepad-sleep',
+  'PESync',
   'md2kindle',
   'Telegram-Bot-News',
-  'PESync',
-  'RTF-to-DOCX',
 ];
 
 export const CURATED_PROJECTS = {
@@ -224,7 +226,33 @@ export const FALLBACK_REPOS = [
     url: 'https://github.com/LogicalReality/LogicalReality.github.io',
     homepage: 'https://logicalreality.github.io',
     topics: ['portfolio', 'cli'],
-    updatedAt: '2026-12-10T01:01:38Z',
+    updatedAt: '2026-12-10T01:07:12Z',
+    isFork: false,
+  },
+  {
+    id: 7,
+    name: 'asistente-fruver',
+    lang: 'JavaScript',
+    stars: 0,
+    forks: 0,
+    desc: 'Sin descripción disponible.',
+    url: 'https://github.com/LogicalReality/asistente-fruver',
+    homepage: '',
+    topics: [],
+    updatedAt: '2026-12-06T18:11:33Z',
+    isFork: false,
+  },
+  {
+    id: 8,
+    name: 'gamepad-sleep',
+    lang: 'Python',
+    stars: 0,
+    forks: 0,
+    desc: 'Sin descripción disponible.',
+    url: 'https://github.com/LogicalReality/gamepad-sleep',
+    homepage: '',
+    topics: [],
+    updatedAt: '2026-11-25T03:02:08Z',
     isFork: false,
   },
 ];
