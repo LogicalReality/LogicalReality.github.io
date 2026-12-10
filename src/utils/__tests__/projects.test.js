@@ -160,6 +160,27 @@ describe('projects utils', () => {
         'md2kindle',
       ]);
     });
+
+    it('ordena por estrellas descendente y desempata por fecha cuando sortBy es stars', () => {
+      const repos = [
+        { id: 1, name: 'LogicalReality.github.io', lang: 'JavaScript', stars: 0, updatedAt: '2026-12-10T00:00:00Z' },
+        { id: 2, name: 'md2kindle', lang: 'Python', stars: 1, updatedAt: '2026-05-25T00:00:00Z' },
+        { id: 3, name: 'PESync', lang: 'Python', stars: 1, updatedAt: '2026-08-18T00:00:00Z' },
+        { id: 4, name: 'popular', lang: 'Python', stars: 5, updatedAt: '2025-01-01T00:00:00Z' },
+      ];
+
+      const sorted = filterAndSortProjects(repos, {
+        sortBy: 'stars',
+        excludeNames,
+      });
+
+      expect(sorted.map((r) => r.name)).toEqual([
+        'popular',
+        'PESync',
+        'md2kindle',
+        'LogicalReality.github.io',
+      ]);
+    });
   });
 
   describe('splitFeaturedProjects', () => {

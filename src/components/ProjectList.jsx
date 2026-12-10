@@ -35,6 +35,7 @@ export const ProjectList = memo(function ProjectList({
 }) {
   const [selectedLang, setSelectedLang] = useState('all');
   const [featuredOnly, setFeaturedOnly] = useState(false);
+  const [sortBy, setSortBy] = useState('updated');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -49,8 +50,9 @@ export const ProjectList = memo(function ProjectList({
         featuredNames,
         excludeNames: HIDDEN_REPOS,
         excludeForks: true,
+        sortBy,
       }),
-    [projects, featuredNames]
+    [projects, featuredNames, sortBy]
   );
 
   const filteredProjects = useMemo(
@@ -62,8 +64,9 @@ export const ProjectList = memo(function ProjectList({
         featuredNames,
         excludeNames: HIDDEN_REPOS,
         excludeForks: true,
+        sortBy,
       }),
-    [projects, featuredNames, selectedLang, featuredOnly, searchQuery]
+    [projects, featuredNames, selectedLang, featuredOnly, searchQuery, sortBy]
   );
 
   const featuredSet = useMemo(
@@ -98,6 +101,11 @@ export const ProjectList = memo(function ProjectList({
 
   const handleToggleFeatured = () => {
     setFeaturedOnly((prev) => !prev);
+    setCurrentPage(1);
+  };
+
+  const handleSelectSort = (nextSort) => {
+    setSortBy(nextSort);
     setCurrentPage(1);
   };
 
@@ -284,6 +292,39 @@ export const ProjectList = memo(function ProjectList({
               </button>
             );
           })}
+
+          <div
+            role="group"
+            aria-label={t.projects.sortLabel}
+            className="sm:ml-auto inline-flex items-center rounded-lg border border-white/[0.08] bg-white/[0.02] p-0.5"
+          >
+            <button
+              id="sort-updated-btn"
+              type="button"
+              onClick={() => handleSelectSort('updated')}
+              aria-pressed={sortBy === 'updated'}
+              className={`font-mono text-xs px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                sortBy === 'updated'
+                  ? 'bg-white/[0.1] text-zinc-100 font-medium'
+                  : 'text-zinc-400 hover:text-zinc-100'
+              }`}
+            >
+              {t.projects.sortDate}
+            </button>
+            <button
+              id="sort-stars-btn"
+              type="button"
+              onClick={() => handleSelectSort('stars')}
+              aria-pressed={sortBy === 'stars'}
+              className={`font-mono text-xs px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                sortBy === 'stars'
+                  ? 'bg-white/[0.1] text-zinc-100 font-medium'
+                  : 'text-zinc-400 hover:text-zinc-100'
+              }`}
+            >
+              {t.projects.sortStars}
+            </button>
+          </div>
         </div>
       )}
 

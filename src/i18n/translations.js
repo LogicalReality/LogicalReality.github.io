@@ -96,6 +96,9 @@ export const TRANSLATIONS = {
       liveDemo: 'Live',
       sourceCode: 'Código',
       starsLabel: 'Estrellas',
+      sortLabel: 'Ordenar repositorios',
+      sortDate: 'Fecha',
+      sortStars: 'Estrellas',
     },
     activity: {
       eyebrow: '03 / ACTIVIDAD',
@@ -229,6 +232,9 @@ export const TRANSLATIONS = {
       liveDemo: 'Live',
       sourceCode: 'Code',
       starsLabel: 'Stars',
+      sortLabel: 'Sort repositories',
+      sortDate: 'Date',
+      sortStars: 'Stars',
     },
     activity: {
       eyebrow: '03 / ACTIVITY',

@@ -49,6 +49,7 @@ export function getAvailableLanguages(
  * @param {string[]} [options.featuredNames=[]]
  * @param {string[]} [options.excludeNames=[]]
  * @param {boolean} [options.excludeForks=false]
+ * @param {'updated'|'stars'} [options.sortBy='updated']
  * @returns {Array}
  */
 export function filterAndSortProjects(
@@ -60,6 +61,7 @@ export function filterAndSortProjects(
     featuredNames = [],
     excludeNames = [],
     excludeForks = false,
+    sortBy = 'updated',
   } = {}
 ) {
   if (!Array.isArray(projects)) return [];
@@ -120,6 +122,13 @@ export function filterAndSortProjects(
       updatedTs: getUpdatedTimestamp(project),
     }))
     .sort((a, b) => {
+      if (sortBy === 'stars') {
+        const starDiff = (b.project.stars ?? 0) - (a.project.stars ?? 0);
+        if (starDiff !== 0) {
+          return starDiff;
+        }
+      }
+
       if (a.updatedTs !== b.updatedTs) {
         return b.updatedTs - a.updatedTs;
       }
