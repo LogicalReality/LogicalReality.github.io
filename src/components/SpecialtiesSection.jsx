@@ -27,7 +27,6 @@ export const SpecialtiesSection = memo(function SpecialtiesSection({
         <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100 mt-1">
           {t.specialties.title}
         </h2>
-        <p className="text-sm text-zinc-400 mt-1">{t.specialties.subtitle}</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
