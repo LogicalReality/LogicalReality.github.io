@@ -2,7 +2,7 @@
 
 :root {
   --bg: #09090b;
-  --surface: #111114;
+  --surface: rgba(17, 17, 20, 0.76);
   --surface-elevated: #17171c;
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.14);
@@ -43,6 +43,8 @@ body {
 
 .surface-card {
   background-color: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }

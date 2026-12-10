@@ -87,24 +87,32 @@ const App = () => {
         className="pointer-events-none fixed inset-0 overflow-hidden z-0"
       >
         <div
-          className="ambient-orb-a absolute -top-32 left-[8%] w-[760px] h-[520px]"
+          className="absolute inset-0 opacity-45"
           style={{
-            background:
-              'radial-gradient(ellipse at center, rgb(var(--accent-rgb) / 0.16) 0%, transparent 66%)',
+            backgroundImage:
+              'radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
           }}
         />
         <div
-          className="ambient-orb-b absolute top-[28%] -right-28 w-[680px] h-[520px]"
+          className="ambient-orb-a absolute -top-24 left-[6%] w-[780px] h-[540px]"
           style={{
             background:
-              'radial-gradient(ellipse at center, rgb(var(--accent-rgb) / 0.11) 0%, transparent 68%)',
+              'radial-gradient(ellipse at center, rgb(var(--accent-rgb) / 0.22) 0%, rgb(var(--accent-rgb) / 0.07) 40%, transparent 68%)',
           }}
         />
         <div
-          className="ambient-orb-c absolute -bottom-36 left-[12%] w-[640px] h-[460px]"
+          className="ambient-orb-b absolute top-[24%] -right-24 w-[700px] h-[540px]"
           style={{
             background:
-              'radial-gradient(ellipse at center, rgb(var(--accent-rgb) / 0.09) 0%, transparent 70%)',
+              'radial-gradient(ellipse at center, rgb(var(--accent-rgb) / 0.17) 0%, rgb(var(--accent-rgb) / 0.05) 42%, transparent 70%)',
+          }}
+        />
+        <div
+          className="ambient-orb-c absolute -bottom-32 left-[14%] w-[680px] h-[480px]"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgb(var(--accent-rgb) / 0.14) 0%, transparent 68%)',
           }}
         />
       </div>
