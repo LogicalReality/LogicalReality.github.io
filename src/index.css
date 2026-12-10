@@ -112,13 +112,49 @@ body {
   animation: fade-up 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes ambient-drift-a {
+  0% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, 3%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-2%, 6%, 0) scale(0.98);
+  }
+}
+
+@keyframes ambient-drift-b {
+  0% {
+    transform: translate3d(4%, 3%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-5%, -3%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(2%, -5%, 0) scale(0.97);
+  }
+}
+
+.ambient-orb-a {
+  will-change: transform;
+  animation: ambient-drift-a 24s ease-in-out infinite alternate;
+}
+
+.ambient-orb-b {
+  will-change: transform;
+  animation: ambient-drift-b 30s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .animate-blink,
-  .animate-fade-up {
+  .animate-fade-up,
+  .ambient-orb-a,
+  .ambient-orb-b {
     animation: none;
   }
 }

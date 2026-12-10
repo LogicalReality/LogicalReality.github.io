@@ -81,15 +81,26 @@ const App = () => {
       id="top"
       className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col relative"
     >
-      {/* Luz ambiental sutil reactiva al tema activo */}
+      {/* Profundidad ambiental sutil (GPU-only, reactiva al acento activo) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-[420px] z-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 70% 50% at 50% 0%, rgb(var(--accent-rgb) / 0.08), transparent 70%)',
-        }}
-      />
+        className="pointer-events-none fixed inset-0 overflow-hidden z-0"
+      >
+        <div
+          className="ambient-orb-a absolute -top-44 left-1/2 -translate-x-1/2 w-[920px] h-[540px]"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgb(var(--accent-rgb) / 0.085) 0%, transparent 68%)',
+          }}
+        />
+        <div
+          className="ambient-orb-b absolute -bottom-48 -right-32 w-[720px] h-[520px]"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgb(var(--accent-rgb) / 0.05) 0%, transparent 70%)',
+          }}
+        />
+      </div>
 
       <Header
         locale={locale}
