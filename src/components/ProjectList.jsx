@@ -24,6 +24,7 @@ const PAGE_SIZE = 4;
  */
 export const ProjectList = memo(function ProjectList({
   projects,
+  featuredNames = FEATURED_REPOS,
   loading,
   error,
   onRetry,
@@ -45,11 +46,11 @@ export const ProjectList = memo(function ProjectList({
   const allVisibleProjects = useMemo(
     () =>
       filterAndSortProjects(projects, {
-        featuredNames: FEATURED_REPOS,
+        featuredNames,
         excludeNames: HIDDEN_REPOS,
         excludeForks: true,
       }),
-    [projects]
+    [projects, featuredNames]
   );
 
   const filteredProjects = useMemo(
@@ -58,24 +59,24 @@ export const ProjectList = memo(function ProjectList({
         language: selectedLang,
         featuredOnly,
         query: searchQuery,
-        featuredNames: FEATURED_REPOS,
+        featuredNames,
         excludeNames: HIDDEN_REPOS,
         excludeForks: true,
       }),
-    [projects, selectedLang, featuredOnly, searchQuery]
+    [projects, featuredNames, selectedLang, featuredOnly, searchQuery]
   );
 
   const featuredSet = useMemo(
-    () => new Set(FEATURED_REPOS.map((name) => name.toLowerCase())),
-    []
+    () => new Set(featuredNames.map((name) => name.toLowerCase())),
+    [featuredNames]
   );
 
   const isDefaultView =
     selectedLang === 'all' && !featuredOnly && searchQuery.trim() === '';
 
   const { featured, others } = useMemo(
-    () => splitFeaturedProjects(allVisibleProjects, FEATURED_REPOS),
-    [allVisibleProjects]
+    () => splitFeaturedProjects(allVisibleProjects, featuredNames),
+    [allVisibleProjects, featuredNames]
   );
 
   const shouldSplitSections = isDefaultView && featured.length > 0;

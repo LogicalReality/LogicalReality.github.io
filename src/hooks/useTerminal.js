@@ -18,6 +18,7 @@ export function useTerminal({
   locale = 'es',
   themeId = 'emerald',
   repos = [],
+  featuredNames,
   onThemeChange,
   onLocaleChange,
   onEasterPulse,
@@ -40,6 +41,7 @@ export function useTerminal({
         lang: locale,
         themeId,
         repos,
+        featuredNames,
       });
 
       if (result.action === 'noop') {
@@ -98,6 +100,7 @@ export function useTerminal({
       locale,
       themeId,
       repos,
+      featuredNames,
       onThemeChange,
       onLocaleChange,
       onEasterPulse,

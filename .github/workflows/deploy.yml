@@ -67,6 +67,24 @@ jobs:
               contributions: [.data.user.contributionsCollection.contributionCalendar.weeks[].contributionDays]
             }' > public/contributions.json
 
+      - name: Fetch GitHub pinned repositories
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api graphql -F login="LogicalReality" -f query='
+            query($login: String!) {
+              user(login: $login) {
+                pinnedItems(first: 6, types: REPOSITORY) {
+                  nodes {
+                    ... on Repository {
+                      name
+                    }
+                  }
+                }
+              }
+            }' --jq '[.data.user.pinnedItems.nodes[].name]' > public/pinned.json
+
       - name: Build
         run: pnpm build
 

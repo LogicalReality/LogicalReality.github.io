@@ -2,11 +2,11 @@ import { useCallback, useMemo, useState } from 'react';
 import {
   PROFILE,
   GITHUB_USERNAME,
-  FEATURED_REPOS,
   HIDDEN_REPOS,
 } from './config';
 import { useAge } from './hooks/useAge';
 import { useGitHubRepos } from './hooks/useGitHubRepos';
+import { usePinnedRepos } from './hooks/usePinnedRepos';
 import { useTerminal } from './hooks/useTerminal';
 import { useLocale } from './hooks/useLocale';
 import { useTheme } from './hooks/useTheme';
@@ -31,6 +31,7 @@ const App = () => {
     GITHUB_USERNAME,
     100
   );
+  const featuredRepos = usePinnedRepos();
   const [pulseSignal, setPulseSignal] = useState(0);
   const [terminalOpen, setTerminalOpen] = useState(false);
 
@@ -56,11 +57,11 @@ const App = () => {
   const visibleProjectCount = useMemo(
     () =>
       filterAndSortProjects(projects, {
-        featuredNames: FEATURED_REPOS,
+        featuredNames: featuredRepos,
         excludeNames: HIDDEN_REPOS,
         excludeForks: true,
       }).length,
-    [projects]
+    [projects, featuredRepos]
   );
 
   const { history, command, setCommand, handleKeyDown, executeCommand } =
@@ -71,6 +72,7 @@ const App = () => {
       locale,
       themeId,
       repos: projects,
+      featuredNames: featuredRepos,
       onThemeChange: setThemeId,
       onLocaleChange: setLocale,
       onEasterPulse: triggerPulse,
@@ -154,6 +156,7 @@ const App = () => {
         <div className="animate-fade-up" style={{ animationDelay: '100ms' }}>
           <ProjectList
             projects={projects}
+            featuredNames={featuredRepos}
             loading={loading}
             error={error}
             onRetry={refetch}

@@ -204,6 +204,7 @@ export function processCommand(cmd, context = {}) {
     lang = 'es',
     themeId = 'emerald',
     repos = [],
+    featuredNames = FEATURED_REPOS,
     random = Math.random,
   } = context;
 
@@ -221,7 +222,7 @@ export function processCommand(cmd, context = {}) {
   const [command, ...args] = trimmed.toLowerCase().split(/\s+/);
   const arg = args.join(' ');
   const visibleRepos = filterAndSortProjects(repos, {
-    featuredNames: FEATURED_REPOS,
+    featuredNames,
     excludeNames: HIDDEN_REPOS,
     excludeForks: true,
   });
