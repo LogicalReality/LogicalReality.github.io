@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Mail } from 'lucide-react';
 import { PROFILE, SOCIAL_LINKS } from '../config';
+import { scrambleString } from '../utils/scramble';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons';
 import { ScrambleText } from './ScrambleText';
 
-const BRAND_TEXT = PROFILE.username.toLowerCase();
-const SCRAMBLE_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789_$#@';
+const INITIAL_BRAND = PROFILE.username.toLowerCase();
+const TARGET_BRAND = PROFILE.name;
 
 /**
  * Header — Barra superior sticky minimalista con marca animada, navegación, idioma y acento.
@@ -22,14 +23,17 @@ export function Header({
   pulseSignal = 0,
   t,
 }) {
-  const [brandLabel, setBrandLabel] = useState(BRAND_TEXT);
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+  const [brandLabel, setBrandLabel] = useState(() =>
+    reducedMotion ? TARGET_BRAND : INITIAL_BRAND
+  );
   const timerRef = useRef(null);
 
-  const runScramble = useCallback(() => {
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    ) {
+  const runBrandTransition = useCallback(() => {
+    if (reducedMotion) {
       return;
     }
 
@@ -42,38 +46,35 @@ export function Header({
       step += 1;
       const revealedCount = Math.floor(step / 2);
 
-      if (revealedCount >= BRAND_TEXT.length) {
+      if (revealedCount >= TARGET_BRAND.length) {
         clearInterval(timerRef.current);
         timerRef.current = null;
-        setBrandLabel(BRAND_TEXT);
+        setBrandLabel(TARGET_BRAND);
         return;
       }
 
-      const nextText = BRAND_TEXT.split('')
-        .map((char, idx) => {
-          if (idx < revealedCount) return char;
-          return SCRAMBLE_CHARS[
-            Math.floor(Math.random() * SCRAMBLE_CHARS.length)
-          ];
-        })
-        .join('');
-
-      setBrandLabel(nextText);
+      setBrandLabel(scrambleString(TARGET_BRAND, revealedCount));
     }, 28);
-  }, []);
+  }, [reducedMotion]);
 
   useEffect(() => {
+    if (reducedMotion) {
+      return undefined;
+    }
+
+    const startDelay = pulseSignal === 0 ? 320 : 40;
     const startTimeout = setTimeout(() => {
-      runScramble();
-    }, 120);
+      runBrandTransition();
+    }, startDelay);
 
     return () => {
       clearTimeout(startTimeout);
       if (timerRef.current) {
         clearInterval(timerRef.current);
+        timerRef.current = null;
       }
     };
-  }, [runScramble, pulseSignal]);
+  }, [runBrandTransition, pulseSignal, reducedMotion]);
 
   const navItems = [
     { href: '#specialties', label: t.nav.specialties },
