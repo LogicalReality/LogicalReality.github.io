@@ -159,7 +159,7 @@ export const FALLBACK_REPOS = [
     url: 'https://github.com/LogicalReality/md2kindle',
     homepage: 'https://md2kindle-dashboard.pages.dev/',
     topics: ['manga', 'mangadex', 'mangadex-api'],
-    updatedAt: null,
+    updatedAt: '2026-05-25T04:38:07Z',
     isFork: false,
   },
   {
@@ -172,7 +172,7 @@ export const FALLBACK_REPOS = [
     url: 'https://github.com/LogicalReality/Telegram-Bot-News',
     homepage: 'https://telegram-bot-news.carlos26ch.workers.dev/',
     topics: ['cloudflare-workers', 'telegram-bot', 'serverless'],
-    updatedAt: null,
+    updatedAt: '2026-05-15T16:11:41Z',
     isFork: false,
   },
   {
@@ -185,7 +185,7 @@ export const FALLBACK_REPOS = [
     url: 'https://github.com/LogicalReality/PESync',
     homepage: '',
     topics: ['python', 'automation', 'cli'],
-    updatedAt: null,
+    updatedAt: '2026-08-18T03:52:17Z',
     isFork: false,
   },
   {
@@ -198,7 +198,7 @@ export const FALLBACK_REPOS = [
     url: 'https://github.com/LogicalReality/RTF-to-DOCX',
     homepage: '',
     topics: ['python', 'docx', 'automation'],
-    updatedAt: null,
+    updatedAt: '2026-03-19T01:55:37Z',
     isFork: false,
   },
   {
@@ -211,7 +211,7 @@ export const FALLBACK_REPOS = [
     url: 'https://github.com/LogicalReality/DiscordBotProject',
     homepage: '',
     topics: ['bot', 'discord', 'discord-bot'],
-    updatedAt: null,
+    updatedAt: '2022-06-15T05:07:16Z',
     isFork: false,
   },
   {
@@ -224,7 +224,7 @@ export const FALLBACK_REPOS = [
     url: 'https://github.com/LogicalReality/LogicalReality.github.io',
     homepage: 'https://logicalreality.github.io',
     topics: ['portfolio', 'cli'],
-    updatedAt: null,
+    updatedAt: '2026-12-10T01:01:38Z',
     isFork: false,
   },
 ];

@@ -141,6 +141,25 @@ describe('projects utils', () => {
       });
       expect(filtered.map((r) => r.name)).not.toContain('forked-rust-tool');
     });
+
+    it('ordena por última fecha de modificación (updatedAt descendente)', () => {
+      const datedRepos = [
+        { id: 1, name: 'md2kindle', lang: 'Python', updatedAt: '2026-05-25T00:00:00Z' },
+        { id: 2, name: 'PESync', lang: 'Python', updatedAt: '2026-08-18T00:00:00Z' },
+        { id: 3, name: 'LogicalReality.github.io', lang: 'JavaScript', updatedAt: '2026-12-10T00:00:00Z' },
+      ];
+
+      const sorted = filterAndSortProjects(datedRepos, {
+        featuredNames: ['md2kindle', 'PESync'],
+        excludeNames,
+      });
+
+      expect(sorted.map((r) => r.name)).toEqual([
+        'LogicalReality.github.io',
+        'PESync',
+        'md2kindle',
+      ]);
+    });
   });
 
   describe('splitFeaturedProjects', () => {

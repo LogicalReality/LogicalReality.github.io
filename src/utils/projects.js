@@ -107,9 +107,23 @@ export function filterAndSortProjects(
     return true;
   });
 
+  const getUpdatedTimestamp = (project) => {
+    if (!project?.updatedAt) return 0;
+    const ts = Date.parse(project.updatedAt);
+    return Number.isNaN(ts) ? 0 : ts;
+  };
+
   return filtered
-    .map((project, index) => ({ project, index }))
+    .map((project, index) => ({
+      project,
+      index,
+      updatedTs: getUpdatedTimestamp(project),
+    }))
     .sort((a, b) => {
+      if (a.updatedTs !== b.updatedTs) {
+        return b.updatedTs - a.updatedTs;
+      }
+
       const aKey = a.project.name.toLowerCase();
       const bKey = b.project.name.toLowerCase();
       const aFeatured = featuredOrder.has(aKey);

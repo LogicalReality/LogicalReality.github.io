@@ -57,7 +57,7 @@ export function useGitHubRepos(username, limit = 10) {
 
       try {
         const response = await fetch(
-          `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=${limit}`,
+          `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=pushed&per_page=${limit}`,
           { signal: controller.signal }
         );
 
