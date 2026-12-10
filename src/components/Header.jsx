@@ -27,44 +27,54 @@ export function Header({
     typeof window !== 'undefined' &&
     Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
+  const [showRealName, setShowRealName] = useState(true);
   const [brandLabel, setBrandLabel] = useState(() =>
     reducedMotion ? TARGET_BRAND : INITIAL_BRAND
   );
   const timerRef = useRef(null);
+  const isFirstMountRef = useRef(true);
 
-  const runBrandTransition = useCallback(() => {
-    if (reducedMotion) {
-      return;
-    }
+  const targetBrand = showRealName ? TARGET_BRAND : INITIAL_BRAND;
 
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-    }
-
-    let step = 0;
-    timerRef.current = setInterval(() => {
-      step += 1;
-      const revealedCount = Math.floor(step / 2);
-
-      if (revealedCount >= TARGET_BRAND.length) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-        setBrandLabel(TARGET_BRAND);
+  const runBrandTransition = useCallback(
+    (nextTarget) => {
+      if (reducedMotion) {
+        setBrandLabel(nextTarget);
         return;
       }
 
-      setBrandLabel(scrambleString(TARGET_BRAND, revealedCount));
-    }, 28);
-  }, [reducedMotion]);
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+
+      let step = 0;
+      timerRef.current = setInterval(() => {
+        step += 1;
+        const revealedCount = Math.floor(step / 2);
+
+        if (revealedCount >= nextTarget.length) {
+          clearInterval(timerRef.current);
+          timerRef.current = null;
+          setBrandLabel(nextTarget);
+          return;
+        }
+
+        setBrandLabel(scrambleString(nextTarget, revealedCount));
+      }, 28);
+    },
+    [reducedMotion]
+  );
 
   useEffect(() => {
     if (reducedMotion) {
       return undefined;
     }
 
-    const startDelay = pulseSignal === 0 ? 320 : 40;
+    const startDelay = isFirstMountRef.current ? 320 : 20;
+    isFirstMountRef.current = false;
+
     const startTimeout = setTimeout(() => {
-      runBrandTransition();
+      runBrandTransition(targetBrand);
     }, startDelay);
 
     return () => {
@@ -74,7 +84,12 @@ export function Header({
         timerRef.current = null;
       }
     };
-  }, [runBrandTransition, pulseSignal, reducedMotion]);
+  }, [runBrandTransition, targetBrand, pulseSignal, reducedMotion]);
+
+  const handleBrandClick = () => {
+    setShowRealName((prev) => !prev);
+    onBrandClick?.();
+  };
 
   const navItems = [
     { href: '#specialties', label: t.nav.specialties },
@@ -88,7 +103,7 @@ export function Header({
       <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
         <a
           href="#top"
-          onClick={onBrandClick}
+          onClick={handleBrandClick}
           className="font-mono text-sm font-medium tracking-tight text-zinc-100 hover:text-white flex items-center gap-1.5 shrink-0"
         >
           <span style={{ color: accentColor }} aria-hidden="true">
