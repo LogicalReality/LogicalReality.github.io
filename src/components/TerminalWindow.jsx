@@ -71,9 +71,17 @@ export function TerminalWindow({
   useEffect(() => {
     if (!isOpen) return undefined;
 
-    const focusTimer = requestAnimationFrame(() => {
-      inputRef.current?.focus();
-    });
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const isTouchDevice = Boolean(
+      window.matchMedia?.('(pointer: coarse)').matches
+    );
+    const focusTimer = !isTouchDevice
+      ? requestAnimationFrame(() => {
+          inputRef.current?.focus({ preventScroll: true });
+        })
+      : null;
 
     const handleEscape = (e) => {
       if (e.key === 'Escape') {
@@ -83,7 +91,10 @@ export function TerminalWindow({
 
     window.addEventListener('keydown', handleEscape);
     return () => {
-      cancelAnimationFrame(focusTimer);
+      document.body.style.overflow = previousOverflow;
+      if (focusTimer !== null) {
+        cancelAnimationFrame(focusTimer);
+      }
       window.removeEventListener('keydown', handleEscape);
     };
   }, [isOpen, onClose]);
@@ -93,7 +104,7 @@ export function TerminalWindow({
   const handleContainerClick = () => {
     const selection = window.getSelection()?.toString();
     if (!selection && inputRef.current) {
-      inputRef.current.focus();
+      inputRef.current.focus({ preventScroll: true });
     }
   };
 
@@ -102,7 +113,7 @@ export function TerminalWindow({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 h-[100dvh] z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
       onClick={onClose}
     >
       <section
@@ -111,7 +122,7 @@ export function TerminalWindow({
         aria-modal="true"
         aria-label={t.terminal.sectionLabel}
         onClick={(e) => e.stopPropagation()}
-        className="surface-card rounded-xl overflow-hidden w-full max-w-3xl h-[460px] max-h-[82vh] flex flex-col shadow-2xl transition-colors focus-within:border-[rgb(var(--accent-rgb)/0.35)] animate-fade-up"
+        className="surface-card rounded-xl overflow-hidden w-full max-w-3xl h-[min(460px,82dvh)] flex flex-col shadow-2xl transition-colors focus-within:border-[rgb(var(--accent-rgb)/0.35)] animate-fade-up"
       >
         <div className="bg-zinc-900/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] shrink-0">
           <div className="flex items-center gap-2">
@@ -158,7 +169,7 @@ export function TerminalWindow({
         <div
           ref={scrollContainerRef}
           onClick={handleContainerClick}
-          className="flex-1 min-h-0 overflow-y-auto p-4 font-mono text-xs sm:text-[13px] leading-relaxed terminal-scroll cursor-text"
+          className="flex-1 min-h-0 overflow-y-auto p-4 font-mono text-sm sm:text-[13px] leading-relaxed terminal-scroll cursor-text"
         >
           {history.map((log) => {
             const text = log.i18nKey ? t.terminal[log.i18nKey] : log.content;

@@ -143,18 +143,6 @@ const App = () => {
           />
         </div>
 
-        <TerminalWindow
-          isOpen={terminalOpen}
-          onClose={closeTerminal}
-          history={history}
-          command={command}
-          onCommandChange={setCommand}
-          onKeyDown={handleKeyDown}
-          onQuickCommand={executeCommand}
-          accentColor={theme.hex}
-          t={t}
-        />
-
         <div className="animate-fade-up" style={{ animationDelay: '40ms' }}>
           <SpecialtiesSection
             t={t}
@@ -194,6 +182,18 @@ const App = () => {
       </main>
 
       <Footer t={t} />
+
+      <TerminalWindow
+        isOpen={terminalOpen}
+        onClose={closeTerminal}
+        history={history}
+        command={command}
+        onCommandChange={setCommand}
+        onKeyDown={handleKeyDown}
+        onQuickCommand={executeCommand}
+        accentColor={theme.hex}
+        t={t}
+      />
     </div>
   );
 };
