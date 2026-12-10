@@ -2,6 +2,7 @@ import { memo, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useContributions } from '../hooks/useContributions';
 import { GITHUB_USERNAME, PROFILE } from '../config';
+import { ScrambleText } from './ScrambleText';
 
 const WEEKS_TO_SHOW = 52;
 const DAYS_PER_WEEK = 7;
@@ -22,6 +23,7 @@ function getCellStyle(level) {
 export const ContributionGraph = memo(function ContributionGraph({
   t,
   accentColor,
+  scrambleSignal = 0,
 }) {
   const { weeks, loading, error, total } = useContributions(
     GITHUB_USERNAME,
@@ -56,7 +58,7 @@ export const ContributionGraph = memo(function ContributionGraph({
             className="font-mono text-xs tracking-widest uppercase"
             style={{ color: accentColor }}
           >
-            {t.activity.eyebrow}
+            <ScrambleText text={t.activity.eyebrow} signal={scrambleSignal} />
           </p>
           <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100 mt-1">
             {t.activity.title}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight, Mail, Terminal } from 'lucide-react';
 import { PROFILE, SOCIAL_LINKS } from '../config';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons';
+import { ScrambleText } from './ScrambleText';
 
 /**
  * IdentityCard — Tarjeta principal horizontal de perfil, bio, datos clave y acciones.
@@ -11,6 +12,7 @@ export function IdentityCard({
   bio,
   locale,
   onOpenTerminal,
+  scrambleSignal = 0,
   t,
   accentColor,
 }) {
@@ -51,10 +53,10 @@ export function IdentityCard({
               {PROFILE.name}
             </h1>
             <p className="font-mono text-xs mt-1" style={{ color: accentColor }}>
-              @{PROFILE.username}
+              @<ScrambleText text={PROFILE.username} signal={scrambleSignal} />
             </p>
             <p className="font-mono text-xs text-zinc-400 mt-0.5">
-              {PROFILE.role[locale]}
+              <ScrambleText text={PROFILE.role[locale]} signal={scrambleSignal} />
             </p>
           </div>
         </div>

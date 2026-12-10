@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { CURATED_PROJECTS } from '../config';
+import { ScrambleText } from './ScrambleText';
 
 function formatMonth(isoString) {
   if (!isoString) return '';
@@ -17,6 +18,7 @@ export function ProjectCard({
   project,
   isFeatured,
   locale = 'es',
+  scrambleSignal = 0,
   t,
   accentColor,
 }) {
@@ -45,7 +47,7 @@ export function ProjectCard({
               <span style={{ color: accentColor }} aria-hidden="true">
                 /
               </span>
-              {project.name}
+              <ScrambleText text={project.name} signal={scrambleSignal} />
             </h3>
             <ArrowUpRight
               className="w-4 h-4 text-zinc-500 group-hover:text-zinc-200 transition-colors shrink-0"

@@ -2,11 +2,16 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy, FileText, Mail } from 'lucide-react';
 import { SOCIAL_LINKS } from '../config';
 import { GitHubIcon, LinkedInIcon, XIcon } from './BrandIcons';
+import { ScrambleText } from './ScrambleText';
 
 /**
  * ContactSection — Sección de contacto ampliada con copy handle/email y canales configurables.
  */
-export const ContactSection = memo(function ContactSection({ t, accentColor }) {
+export const ContactSection = memo(function ContactSection({
+  t,
+  accentColor,
+  scrambleSignal = 0,
+}) {
   const [copied, setCopied] = useState(false);
   const timeoutRef = useRef(null);
 
@@ -91,7 +96,7 @@ export const ContactSection = memo(function ContactSection({ t, accentColor }) {
           className="font-mono text-xs tracking-widest uppercase"
           style={{ color: accentColor }}
         >
-          {t.contact.eyebrow}
+          <ScrambleText text={t.contact.eyebrow} signal={scrambleSignal} />
         </p>
         <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100 mt-1">
           {t.contact.title}

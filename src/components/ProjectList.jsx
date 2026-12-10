@@ -14,6 +14,7 @@ import {
   splitFeaturedProjects,
 } from '../utils/projects';
 import { ProjectCard } from './ProjectCard';
+import { ScrambleText } from './ScrambleText';
 
 const SKELETON_ITEMS = [1, 2, 3, 4];
 const PAGE_SIZE = 4;
@@ -27,6 +28,7 @@ export const ProjectList = memo(function ProjectList({
   error,
   onRetry,
   locale = 'es',
+  scrambleSignal = 0,
   t,
   accentColor,
 }) {
@@ -185,7 +187,7 @@ export const ProjectList = memo(function ProjectList({
             className="font-mono text-xs tracking-widest uppercase"
             style={{ color: accentColor }}
           >
-            {t.projects.eyebrow}
+            <ScrambleText text={t.projects.eyebrow} signal={scrambleSignal} />
           </p>
           <div className="flex items-center gap-3 mt-1">
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100">
@@ -358,6 +360,7 @@ export const ProjectList = memo(function ProjectList({
                   project={project}
                   isFeatured
                   locale={locale}
+                  scrambleSignal={scrambleSignal}
                   t={t}
                   accentColor={accentColor}
                 />
@@ -377,6 +380,7 @@ export const ProjectList = memo(function ProjectList({
                     project={project}
                     isFeatured={false}
                     locale={locale}
+                    scrambleSignal={scrambleSignal}
                     t={t}
                     accentColor={accentColor}
                   />
@@ -395,6 +399,7 @@ export const ProjectList = memo(function ProjectList({
                 project={project}
                 isFeatured={featuredSet.has(project.name.toLowerCase())}
                 locale={locale}
+                scrambleSignal={scrambleSignal}
                 t={t}
                 accentColor={accentColor}
               />

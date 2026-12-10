@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Bot, TerminalSquare, Workflow } from 'lucide-react';
 import { SPECIALTIES } from '../config';
+import { ScrambleText } from './ScrambleText';
 
 const ICON_MAP = {
   pipelines: TerminalSquare,
@@ -14,6 +15,7 @@ const ICON_MAP = {
 export const SpecialtiesSection = memo(function SpecialtiesSection({
   t,
   accentColor,
+  scrambleSignal = 0,
 }) {
   return (
     <section id="specialties" className="space-y-5">
@@ -22,7 +24,7 @@ export const SpecialtiesSection = memo(function SpecialtiesSection({
           className="font-mono text-xs tracking-widest uppercase"
           style={{ color: accentColor }}
         >
-          {t.specialties.eyebrow}
+          <ScrambleText text={t.specialties.eyebrow} signal={scrambleSignal} />
         </p>
         <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-100 mt-1">
           {t.specialties.title}

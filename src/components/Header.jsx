@@ -16,6 +16,7 @@ export function Header({
   themes,
   onSelectTheme,
   onOpenTerminal,
+  onBrandClick,
   accentColor,
   pulseSignal = 0,
   t,
@@ -85,7 +86,7 @@ export function Header({
       <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
         <a
           href="#top"
-          onMouseEnter={runScramble}
+          onClick={onBrandClick}
           className="font-mono text-sm font-medium tracking-tight text-zinc-100 hover:text-white flex items-center gap-1.5 shrink-0"
         >
           <span style={{ color: accentColor }} aria-hidden="true">

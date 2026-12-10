@@ -93,6 +93,7 @@ const App = () => {
         themes={themes}
         onSelectTheme={setThemeId}
         onOpenTerminal={openTerminal}
+        onBrandClick={triggerPulse}
         accentColor={theme.hex}
         pulseSignal={pulseSignal}
         t={t}
@@ -105,6 +106,7 @@ const App = () => {
             bio={curatedBio}
             locale={locale}
             onOpenTerminal={openTerminal}
+            scrambleSignal={pulseSignal}
             t={t}
             accentColor={theme.hex}
           />
@@ -123,7 +125,11 @@ const App = () => {
         />
 
         <div className="animate-fade-up" style={{ animationDelay: '40ms' }}>
-          <SpecialtiesSection t={t} accentColor={theme.hex} />
+          <SpecialtiesSection
+            t={t}
+            accentColor={theme.hex}
+            scrambleSignal={pulseSignal}
+          />
         </div>
 
         <div className="animate-fade-up" style={{ animationDelay: '100ms' }}>
@@ -133,17 +139,26 @@ const App = () => {
             error={error}
             onRetry={refetch}
             locale={locale}
+            scrambleSignal={pulseSignal}
             t={t}
             accentColor={theme.hex}
           />
         </div>
 
         <div className="animate-fade-up" style={{ animationDelay: '180ms' }}>
-          <ContributionGraph t={t} accentColor={theme.hex} />
+          <ContributionGraph
+            t={t}
+            accentColor={theme.hex}
+            scrambleSignal={pulseSignal}
+          />
         </div>
 
         <div className="animate-fade-up" style={{ animationDelay: '220ms' }}>
-          <ContactSection t={t} accentColor={theme.hex} />
+          <ContactSection
+            t={t}
+            accentColor={theme.hex}
+            scrambleSignal={pulseSignal}
+          />
         </div>
       </main>
 
