@@ -67,12 +67,12 @@ export function ProjectCard({
             isFeatured ? 'line-clamp-3' : 'line-clamp-2'
           }`}
         >
-          {description}
+          <ScrambleText text={description} signal={scrambleSignal} />
         </p>
 
         {highlight && (
           <p className="font-mono text-[11px] text-zinc-300/90">
-            {highlight}
+            <ScrambleText text={highlight} signal={scrambleSignal} />
           </p>
         )}
 

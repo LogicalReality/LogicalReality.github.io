@@ -62,7 +62,10 @@ export function IdentityCard({
         </div>
 
         <p className="mt-4 text-sm leading-relaxed text-zinc-300 max-w-2xl">
-          {bio || PROFILE.bio[locale]}
+          <ScrambleText
+            text={bio || PROFILE.bio[locale]}
+            signal={scrambleSignal}
+          />
         </p>
       </div>
 

@@ -56,7 +56,7 @@ export const SpecialtiesSection = memo(function SpecialtiesSection({
                 </div>
 
                 <p className="text-sm text-zinc-400 leading-relaxed">
-                  {copy.description}
+                  <ScrambleText text={copy.description} signal={scrambleSignal} />
                 </p>
               </div>
 
