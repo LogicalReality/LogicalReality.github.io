@@ -87,17 +87,24 @@ const App = () => {
         className="pointer-events-none fixed inset-0 overflow-hidden z-0"
       >
         <div
-          className="ambient-orb-a absolute -top-44 left-1/2 -translate-x-1/2 w-[920px] h-[540px]"
+          className="ambient-orb-a absolute -top-32 left-[8%] w-[760px] h-[520px]"
           style={{
             background:
-              'radial-gradient(ellipse at center, rgb(var(--accent-rgb) / 0.085) 0%, transparent 68%)',
+              'radial-gradient(ellipse at center, rgb(var(--accent-rgb) / 0.16) 0%, transparent 66%)',
           }}
         />
         <div
-          className="ambient-orb-b absolute -bottom-48 -right-32 w-[720px] h-[520px]"
+          className="ambient-orb-b absolute top-[28%] -right-28 w-[680px] h-[520px]"
           style={{
             background:
-              'radial-gradient(ellipse at center, rgb(var(--accent-rgb) / 0.05) 0%, transparent 70%)',
+              'radial-gradient(ellipse at center, rgb(var(--accent-rgb) / 0.11) 0%, transparent 68%)',
+          }}
+        />
+        <div
+          className="ambient-orb-c absolute -bottom-36 left-[12%] w-[640px] h-[460px]"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgb(var(--accent-rgb) / 0.09) 0%, transparent 70%)',
           }}
         />
       </div>

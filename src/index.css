@@ -114,36 +114,53 @@ body {
 
 @keyframes ambient-drift-a {
   0% {
-    transform: translate3d(-4%, -2%, 0) scale(1);
+    transform: translate3d(-8%, -4%, 0) scale(0.94);
   }
   50% {
-    transform: translate3d(5%, 3%, 0) scale(1.06);
+    transform: translate3d(10%, 8%, 0) scale(1.12);
   }
   100% {
-    transform: translate3d(-2%, 6%, 0) scale(0.98);
+    transform: translate3d(-4%, 12%, 0) scale(1);
   }
 }
 
 @keyframes ambient-drift-b {
   0% {
-    transform: translate3d(4%, 3%, 0) scale(1);
+    transform: translate3d(8%, 6%, 0) scale(1.06);
   }
   50% {
-    transform: translate3d(-5%, -3%, 0) scale(1.08);
+    transform: translate3d(-12%, -8%, 0) scale(0.92);
   }
   100% {
-    transform: translate3d(2%, -5%, 0) scale(0.97);
+    transform: translate3d(4%, -10%, 0) scale(1.08);
+  }
+}
+
+@keyframes ambient-drift-c {
+  0% {
+    transform: translate3d(-6%, 8%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(10%, -6%, 0) scale(1.14);
+  }
+  100% {
+    transform: translate3d(2%, 10%, 0) scale(0.95);
   }
 }
 
 .ambient-orb-a {
   will-change: transform;
-  animation: ambient-drift-a 24s ease-in-out infinite alternate;
+  animation: ambient-drift-a 12s ease-in-out infinite alternate;
 }
 
 .ambient-orb-b {
   will-change: transform;
-  animation: ambient-drift-b 30s ease-in-out infinite alternate;
+  animation: ambient-drift-b 15s ease-in-out infinite alternate;
+}
+
+.ambient-orb-c {
+  will-change: transform;
+  animation: ambient-drift-c 18s ease-in-out infinite alternate;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -154,7 +171,8 @@ body {
   .animate-blink,
   .animate-fade-up,
   .ambient-orb-a,
-  .ambient-orb-b {
+  .ambient-orb-b,
+  .ambient-orb-c {
     animation: none;
   }
 }
