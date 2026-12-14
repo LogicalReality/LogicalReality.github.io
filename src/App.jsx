@@ -31,11 +31,16 @@ const App = () => {
     GITHUB_USERNAME,
     100
   );
-  const featuredRepos = usePinnedRepos();
+  const { pinned: featuredRepos, refetch: refetchPinned } = usePinnedRepos();
   const [pulseSignal, setPulseSignal] = useState(0);
   const [terminalOpen, setTerminalOpen] = useState(false);
 
   const curatedBio = PROFILE.bio[locale];
+
+  const handleRefresh = useCallback(() => {
+    refetch();
+    refetchPinned();
+  }, [refetch, refetchPinned]);
 
   const triggerPulse = useCallback(() => {
     setPulseSignal((prev) => prev + 1);
@@ -159,7 +164,7 @@ const App = () => {
             featuredNames={featuredRepos}
             loading={loading}
             error={error}
-            onRetry={refetch}
+            onRetry={handleRefresh}
             locale={locale}
             scrambleSignal={pulseSignal}
             t={t}

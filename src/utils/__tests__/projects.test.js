@@ -140,6 +140,19 @@ describe('projects utils', () => {
         excludeForks: true,
       });
       expect(filtered.map((r) => r.name)).not.toContain('forked-rust-tool');
+
+      const withFeaturedFork = filterAndSortProjects(withFork, {
+        featuredNames: [...featuredNames, 'forked-rust-tool'],
+        excludeNames,
+        excludeForks: true,
+      });
+      expect(withFeaturedFork.map((r) => r.name)).toContain('forked-rust-tool');
+      expect(
+        getAvailableLanguages(withFork, excludeNames, {
+          excludeForks: true,
+          featuredNames: [...featuredNames, 'forked-rust-tool'],
+        })
+      ).toEqual(['JavaScript', 'Python', 'Rust']);
     });
 
     it('ordena por última fecha de modificación (updatedAt descendente)', () => {

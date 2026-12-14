@@ -12,19 +12,23 @@
 export function getAvailableLanguages(
   projects,
   excludeNames = [],
-  { excludeForks = false } = {}
+  { excludeForks = false, featuredNames = [] } = {}
 ) {
   if (!Array.isArray(projects)) return [];
 
   const excludeSet = new Set(
     excludeNames.map((name) => String(name).toLowerCase())
   );
+  const featuredSet = new Set(
+    featuredNames.map((name) => String(name).toLowerCase())
+  );
   const langSet = new Set();
 
   for (const project of projects) {
     if (!project || !project.name) continue;
-    if (excludeSet.has(project.name.toLowerCase())) continue;
-    if (excludeForks && project.isFork) continue;
+    const lowerName = project.name.toLowerCase();
+    if (excludeSet.has(lowerName)) continue;
+    if (excludeForks && project.isFork && !featuredSet.has(lowerName)) continue;
     if (project.lang) {
       langSet.add(project.lang);
     }
@@ -81,8 +85,9 @@ export function filterAndSortProjects(
     const lowerName = project.name.toLowerCase();
 
     if (excludeSet.has(lowerName)) return false;
-    if (excludeForks && project.isFork) return false;
-    if (featuredOnly && !featuredOrder.has(lowerName)) return false;
+    const isFeatured = featuredOrder.has(lowerName);
+    if (excludeForks && project.isFork && !isFeatured) return false;
+    if (featuredOnly && !isFeatured) return false;
 
     if (
       normalizedLang !== 'all' &&

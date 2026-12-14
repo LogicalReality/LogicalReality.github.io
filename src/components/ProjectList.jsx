@@ -40,8 +40,12 @@ export const ProjectList = memo(function ProjectList({
   const [currentPage, setCurrentPage] = useState(1);
 
   const availableLanguages = useMemo(
-    () => getAvailableLanguages(projects, HIDDEN_REPOS, { excludeForks: true }),
-    [projects]
+    () =>
+      getAvailableLanguages(projects, HIDDEN_REPOS, {
+        excludeForks: true,
+        featuredNames,
+      }),
+    [projects, featuredNames]
   );
 
   const allVisibleProjects = useMemo(

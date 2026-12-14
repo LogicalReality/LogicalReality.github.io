@@ -95,6 +95,9 @@ export const FEATURED_REPOS = [
   'Telegram-Bot-News',
 ];
 
+export const PINNED_REPOS_ENDPOINT =
+  'https://github-pinned-proxy.carlos26ch.workers.dev';
+
 export const CURATED_PROJECTS = {
   md2kindle: {
     desc: {
